@@ -1,0 +1,14 @@
+{
+  "inputs": [
+    "Audio",
+    "MPX and demodulated FM"
+  ],
+  "repository": "NEXUSWAVE-NODE-MONITOR",
+  "modules": [
+    "Level and pilot measurement",
+    "Capture"
+  ],
+  "outputs": [
+    "Measurements and alarms"
+  ]
+}
