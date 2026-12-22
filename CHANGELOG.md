@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages): states the alarm thresholds and the status built from given readings, and that no signal is measured. The repository structure figure lists the folders the repository has now.
 - Alarm thresholds for the audio level, the stereo pilot and the RDS injection (warning and alarm limits on both sides) are read from `config/thresholds.conf`; the parser refuses missing, unknown, repeated, non-numeric and disordered values.
 - A chain status built from the three measurements: each one is ok, warning, unknown or alarm, and the overall status is the worst of them; a missing reading is unknown and an estimated reading can only raise a warning.
 - Host tests for the bands and their limits, the origin and not-a-number rules, the chain status, the parser and the shipped file.
