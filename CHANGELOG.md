@@ -5,6 +5,7 @@
 - Alarm thresholds for the audio level, the stereo pilot and the RDS injection (warning and alarm limits on both sides) are read from `config/thresholds.conf`; the parser refuses missing, unknown, repeated, non-numeric and disordered values.
 - A chain status built from the three measurements: each one is ok, warning, unknown or alarm, and the overall status is the worst of them; a missing reading is unknown and an estimated reading can only raise a warning.
 - Host tests for the bands and their limits, the origin and not-a-number rules, the chain status, the parser and the shipped file.
+- Host tests of the limit values and the failure paths of the thresholds: degenerate and infinite bands, not-a-number and infinite readings, the order of the statuses, every missing or malformed key, bad number spellings, Windows line endings, the order check of each band and the untouched output after a failed parse.
 - The project manifest states its level of evidence (`evidence`: `none`, nothing has been shown to work on a bench or in use) and whether the repository depends on hardware (`hardware_bound`: `true`).
 
 ### Changed

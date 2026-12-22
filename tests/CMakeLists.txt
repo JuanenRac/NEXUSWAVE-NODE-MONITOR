@@ -14,3 +14,6 @@ add_test(NAME core COMMAND test_core)
 add_executable(test_thresholds test_thresholds.cpp)
 target_compile_definitions(test_thresholds PRIVATE NEXUSWAVE_CONFIG_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../config")
 add_test(NAME thresholds COMMAND test_thresholds)
+
+add_executable(test_limits test_limits.cpp)
+add_test(NAME limits COMMAND test_limits)
