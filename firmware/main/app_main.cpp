@@ -3,4 +3,4 @@
 
 #include "nexuswave_platform.hpp"
 
-extern "C" void app_main(void) { nexuswave::esp::start_node("nexuswave-node-monitor", "esp32p4"); }
+extern "C" void app_main(void) { nexuswave::esp::start_node("nexuswave-node-monitor"); }
