@@ -32,3 +32,15 @@ add_test(NAME limits COMMAND test_limits)
 add_executable(test_basics test_basics.cpp)
 target_include_directories(test_basics PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../core/base")
 add_test(NAME basics COMMAND test_basics)
+
+# The MPX analyser and RDS decoder, fed with the composite generator of the DSP library (core/dsp, see audio_dsp.lock).
+add_executable(test_mpx_analyzer test_mpx_analyzer.cpp)
+add_test(NAME mpx_analyzer COMMAND test_mpx_analyzer)
+
+# The analyser on a PC, on a file or on a simulated signal.
+add_executable(mpx_monitor ../tools/mpx_monitor.cpp)
+add_test(NAME mpx_monitor COMMAND mpx_monitor --simulate silence --seconds 6 --config "${CMAKE_CURRENT_SOURCE_DIR}/../config")
+# Both process whole seconds of samples, so they are optimised; GCC then warns wrongly about the empty std::optional of
+# the silence detector.
+target_compile_options(test_mpx_analyzer PRIVATE -O2)
+target_compile_options(mpx_monitor PRIVATE -O2 -Wno-maybe-uninitialized)
