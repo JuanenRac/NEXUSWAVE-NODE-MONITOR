@@ -7,6 +7,10 @@
 - README (eight languages): describe the limits, statistics, telemetry message and simulated node; the firmware sends none of it. The repository structure figure is up to date.
 ### Added
 
+- MPX analyser (`core/mpx_analyzer.hpp`): deviation, stereo pilot level and frequency, RDS level and left and right audio levels calculated from the samples of a composite; what cannot be obtained is left out.
+- RDS decoder (`core/rds_decoder.hpp`): block synchronisation and PI, PTY, TP, TA, programme name, RadioText and clock time, with block error counters; damaged blocks are dropped, not corrected.
+- `mpx_monitor`, a PC program that runs the analyser on a simulated signal or on a file of samples and prints the telemetry messages and statuses. Tried only on simulated signals; the firmware does not run it and no received signal has been measured.
+- A locked copy of the NEXUSWAVE-AUDIO-DSP headers in `core/dsp/` (`audio_dsp.lock`, `tools/sync_audio_dsp.py`).
 - Frequency deviation limits and silence detection (`config/broadcast.conf`), statistics of a period, the `audio.mpx.status` telemetry message and a simulated node that prints it (`monitor_sim`). Host code only; the firmware does not send it.
 - The common base of the nodes, copied from NEXUSWAVE-FIRMWARE: settings that are kept, identity and status, signed updates by direct package or from GitHub (both off by default) and rollback, with tests on a simulated node (`docs/NODE_BASICS.md`). Nothing has been tried on hardware.
 - Build workflow that packs the ESP32-P4 images unsigned, one per chip revision family (not run on a board).
