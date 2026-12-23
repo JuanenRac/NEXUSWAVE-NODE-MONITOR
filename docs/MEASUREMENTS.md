@@ -23,3 +23,19 @@ Rules:
 `ChainStatus` holds the status of the level, the pilot and the RDS and the worst of the three. The order from best to worst is ok, warning, unknown, alarm: a missing reading is unknown, never ok, and it hides a warning but not an alarm.
 
 The shipped values are starting numbers for the simulation. None of them has been compared with an instrument or a real station.
+
+## Frequency deviation and silence
+
+`config/broadcast.conf` has, with the same strictness, the peak deviation above which the status is a warning (`deviation_khz.warn_high`) or an alarm (`deviation_khz.alarm_high`), and `silence.threshold_dbfs` with `silence.after_s`: a level that stays under the threshold for that long is silence. A missing level is unknown, not silence, and starts the wait again. `core/broadcast.hpp` also keeps the count, minimum, maximum and mean of a measurement over a period.
+
+## Telemetry and the simulated node
+
+The node reports with an `audio.mpx.status` message whose payload is telemetry (`node_id` and `metrics`: `level_dbfs`, `deviation_khz`, `pilot_percent`, `rds_percent`); what cannot be measured is left out. Alarms are raised from these messages by NEXUSWAVE-MONITORING.
+
+The host build makes `monitor_sim [normal|silence|deviation|pilot] [seconds] [start_ms] [--live]`, which prints such messages, one per line, with made up values and the fault in the middle third:
+
+```
+build/tests/monitor_sim silence 90 0 --live | python -m nexuswave_monitoring serve --dry-run
+```
+
+The firmware does not send these messages yet: there is no converter or demodulator chosen.
