@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.3] - Node monitor routes and tests
+
 - README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
 
 - README (eight languages): describe the limits, statistics, telemetry message and simulated node; the firmware sends none of it. The repository structure figure is up to date.
