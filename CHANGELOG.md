@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- README (eight languages): describe the limits, statistics, telemetry message and simulated node; the firmware sends none of it. The repository structure figure is up to date.
 ### Added
 
 - Frequency deviation limits and silence detection (`config/broadcast.conf`), statistics of a period, the `audio.mpx.status` telemetry message and a simulated node that prints it (`monitor_sim`). Host code only; the firmware does not send it.

@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE est une plateforme modulaire de nœuds, de sous-systèmes et d'outils pour générer, traiter, distribuer, surveiller et contrôler la radiodiffusion FM analogique. Elle travaille en MPX bande de base ; elle ne génère ni n'amplifie de RF.
 
-Une unité indépendante qui mesure et enregistre l'audio, le MPX, le RDS et la FM démodulée, en distinguant le mesuré, le calculé et l'estimé. Le convertisseur, le récepteur et la plateforme ne sont pas choisis. Aujourd'hui il y a, essayé uniquement avec des tests sur PC : des seuils d'alarme du niveau audio, du pilote et du RDS lus dans un fichier de réglages, et l'état qui découle des relevés fournis. Aucun signal n'est mesuré.
+Une unité indépendante qui mesure et enregistre l'audio, le MPX, le RDS et la FM démodulée, en distinguant le mesuré, le calculé et l'estimé. Le convertisseur, le récepteur et la plateforme ne sont pas choisis. Aujourd'hui il y a, essayé uniquement avec des tests sur PC : des limites d'alarme de niveau, de pilote, de RDS et d'excursion de fréquence et la détection de silence lues dans des fichiers de réglages, des statistiques sur une période, le message de télémétrie audio.mpx.status et un nœud simulé qui l'affiche. Le micrologiciel n'envoie rien de cela et aucun signal n'est mesuré.
 
 ## État du projet
 
