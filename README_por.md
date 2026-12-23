@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 O NEXUSWAVE é uma plataforma modular de nós, subsistemas e ferramentas para gerar, processar, distribuir, supervisionar e controlar a radiodifusão FM analógica. Trabalha com MPX em banda base; não gera nem amplifica RF.
 
-Uma unidade independente que mede e regista áudio, MPX, RDS e FM desmodulada, distinguindo o medido, o calculado e o estimado. O conversor, o recetor e a plataforma não estão escolhidos. Hoje tem, experimentado apenas com testes no PC: limites de alarme de nível, piloto, RDS e desvio de frequência e deteção de silêncio lidos de ficheiros de definições, estatísticas de um período, a mensagem de telemetria audio.mpx.status e um nó simulado que a mostra. O firmware não envia nada disto e não se mede qualquer sinal.
+Uma unidade independente que mede e regista áudio, MPX, RDS e FM desmodulada, distinguindo o medido, o calculado e o estimado. O conversor, o recetor e a plataforma não estão escolhidos. Hoje tem, experimentado apenas com testes no PC: limites de alarme de nível, piloto, RDS e desvio de frequência e deteção de silêncio lidos de ficheiros de definições, estatísticas de um período, a mensagem de telemetria audio.mpx.status e um nó simulado que a mostra. O firmware não envia nada disto e não se mede qualquer sinal. Para a placa Waveshare ESP32-P4-ETH o seu firmware tem ainda a rede, as definições pela porta série e as atualizações assinadas (de um pacote ou do GitHub, ambas desligadas por predefinição); não foi executado na placa.
 
 ## Estado do projeto
 

@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, process, distribute, monitor and control analog FM broadcast. It works with MPX baseband; it does not generate or amplify RF.
 
-An independent unit that measures and records audio, MPX, RDS and demodulated FM, telling apart what is measured, calculated and estimated. The converter, the receiver and the platform are not chosen. Today it has, tried only with host tests: alarm limits for level, pilot, RDS and frequency deviation and silence detection read from settings files, statistics of a period, the audio.mpx.status telemetry message and a simulated node that prints it. The firmware sends none of it and no signal is measured.
+An independent unit that measures and records audio, MPX, RDS and demodulated FM, telling apart what is measured, calculated and estimated. The converter, the receiver and the platform are not chosen. Today it has, tried only with host tests: alarm limits for level, pilot, RDS and frequency deviation and silence detection read from settings files, statistics of a period, the audio.mpx.status telemetry message and a simulated node that prints it. The firmware sends none of it and no signal is measured. For the Waveshare ESP32-P4-ETH board its firmware also has the network, the settings on the serial port and signed updates (from a package or from GitHub, both off by default); it has not run on the board.
 
 ## Project status
 

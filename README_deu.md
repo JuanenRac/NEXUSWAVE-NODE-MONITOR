@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Ein eigenständiges Gerät, das Audio, MPX, RDS und demoduliertes FM misst und aufzeichnet und Gemessenes, Berechnetes und Geschätztes unterscheidet. Wandler, Empfänger und Plattform sind nicht gewählt. Heute gibt es, nur mit Tests am PC erprobt: Alarmgrenzen für Pegel, Pilotton, RDS und Frequenzhub sowie Stilleerkennung aus Einstellungsdateien, Statistik über einen Zeitraum, die Telemetrienachricht audio.mpx.status und einen simulierten Knoten, der sie ausgibt. Die Firmware sendet nichts davon, und es wird kein Signal gemessen.
+Ein eigenständiges Gerät, das Audio, MPX, RDS und demoduliertes FM misst und aufzeichnet und Gemessenes, Berechnetes und Geschätztes unterscheidet. Wandler, Empfänger und Plattform sind nicht gewählt. Heute gibt es, nur mit Tests am PC erprobt: Alarmgrenzen für Pegel, Pilotton, RDS und Frequenzhub sowie Stilleerkennung aus Einstellungsdateien, Statistik über einen Zeitraum, die Telemetrienachricht audio.mpx.status und einen simulierten Knoten, der sie ausgibt. Die Firmware sendet nichts davon, und es wird kein Signal gemessen. Für die Platine Waveshare ESP32-P4-ETH enthält die Firmware außerdem das Netzwerk, die Einstellungen über den seriellen Anschluss und signierte Aktualisierungen (aus einem Paket oder von GitHub, beide standardmäßig aus); auf der Platine lief sie noch nicht.
 
 ## Projektstatus
 
