@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `mpx_monitor` reads the composite from the standard input (`--file -`), can print one second of every N (`--every`) and, with `--simulated`, marks its readings as computed by a program (node `mpx-monitor-sim`, `SIMULATED` on the status lines). Used by the chain of NEXUSWAVE-NODE-IP-MPX.
 - Common base copied from NEXUSWAVE-FIRMWARE: the MQTT link can publish the readings of a node, off by default (`mqtt readings <ms>` on the serial port). This node measures nothing on the chip yet, so it publishes no reading.
 - Common base copied from NEXUSWAVE-FIRMWARE: a package sent to the node arrives through the web panel (HTTPS, signed in) and the plain HTTP port 80 is gone; the address of the broker (`mqtt_uri`) is changed on the serial port only.
 - Common base copied from NEXUSWAVE-FIRMWARE: a web panel over HTTPS, off by default, with a password set on the serial port and no factory password (status, settings, pin map, restart, eight languages), and the pin map of the board with every pin marked as not confirmed. Compiled, not run on a board.

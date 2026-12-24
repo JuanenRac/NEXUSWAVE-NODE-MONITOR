@@ -53,6 +53,8 @@ build/tests/mpx_monitor --simulate deviation --seconds 30
 build/tests/mpx_monitor --file composite.f32 --rate 192000
 ```
 
+`--file -` reads the standard input, `--every N` prints one second of every N, and `--simulated` marks the readings as computed by a program and not taken from a transmitter (node `mpx-monitor-sim`, `SIMULATED` on the status lines). The chain of NEXUSWAVE-NODE-IP-MPX (`docs/CHAIN.md` there) pipes its composite in this way.
+
 ## Telemetry and the simulated node
 
 The node reports with an `audio.mpx.status` message whose payload is telemetry (`node_id` and `metrics`: `level_dbfs`, `deviation_khz`, `pilot_percent`, `rds_percent`); what cannot be measured is left out. Alarms are raised from these messages by NEXUSWAVE-MONITORING.
