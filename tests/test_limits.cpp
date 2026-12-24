@@ -20,7 +20,7 @@ static int failures = 0;
 using nexuswave::Band;
 using nexuswave::Origin;
 using nexuswave::Reading;
-using nexuswave::Status;
+using nexuswave::Verdict;
 using nexuswave::Thresholds;
 
 namespace {
@@ -56,18 +56,18 @@ static void test_degenerate_band() {
     // All four limits equal: there is no warning zone, the limit itself is ok and anything beyond it is an alarm.
     const Band flat{-10.0F, -10.0F, -10.0F, -10.0F};
     CHECK(flat.ordered());
-    CHECK(nexuswave::evaluate(measured(-10.0F), flat) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(-9.99F), flat) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(-10.01F), flat) == Status::kAlarm);
+    CHECK(nexuswave::evaluate(measured(-10.0F), flat) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(-9.99F), flat) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(-10.01F), flat) == Verdict::kAlarm);
     // An estimated value cannot alarm, so it is capped at a warning.
-    CHECK(nexuswave::evaluate(estimated(-9.0F), flat) == Status::kWarn);
+    CHECK(nexuswave::evaluate(estimated(-9.0F), flat) == Verdict::kWarn);
 
     // Warning limits equal to the alarm limits: the alarm limit is still the milder status (ok here).
     const Band tight{1.0F, 1.0F, 2.0F, 2.0F};
-    CHECK(nexuswave::evaluate(measured(1.0F), tight) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(2.0F), tight) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(0.99F), tight) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(2.01F), tight) == Status::kAlarm);
+    CHECK(nexuswave::evaluate(measured(1.0F), tight) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(2.0F), tight) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(0.99F), tight) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(2.01F), tight) == Verdict::kAlarm);
 }
 
 static void test_ordered_pairs() {
@@ -86,38 +86,38 @@ static void test_infinite_and_nan_readings() {
     const Band band{-60.0F, -50.0F, -3.0F, -0.5F};
     const float inf = std::numeric_limits<float>::infinity();
     const float nan = std::numeric_limits<float>::quiet_NaN();
-    CHECK(nexuswave::evaluate(measured(inf), band) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(-inf), band) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(Reading{"x", inf, Origin::kCalculated}, band) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(estimated(inf), band) == Status::kWarn);
-    CHECK(nexuswave::evaluate(estimated(-inf), band) == Status::kWarn);
+    CHECK(nexuswave::evaluate(measured(inf), band) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(-inf), band) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(Reading{"x", inf, Origin::kCalculated}, band) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(estimated(inf), band) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(estimated(-inf), band) == Verdict::kWarn);
     // Not a number is unknown whatever its origin, and never an alarm.
-    CHECK(nexuswave::evaluate(measured(nan), band) == Status::kUnknown);
-    CHECK(nexuswave::evaluate(Reading{"x", nan, Origin::kCalculated}, band) == Status::kUnknown);
-    CHECK(nexuswave::evaluate(estimated(nan), band) == Status::kUnknown);
+    CHECK(nexuswave::evaluate(measured(nan), band) == Verdict::kUnknown);
+    CHECK(nexuswave::evaluate(Reading{"x", nan, Origin::kCalculated}, band) == Verdict::kUnknown);
+    CHECK(nexuswave::evaluate(estimated(nan), band) == Verdict::kUnknown);
     // The largest and smallest finite values are plain alarms.
-    CHECK(nexuswave::evaluate(measured(std::numeric_limits<float>::max()), band) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(std::numeric_limits<float>::lowest()), band) == Status::kAlarm);
+    CHECK(nexuswave::evaluate(measured(std::numeric_limits<float>::max()), band) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(std::numeric_limits<float>::lowest()), band) == Verdict::kAlarm);
 }
 
 static void test_status_order_and_names() {
-    const Status all[] = {Status::kOk, Status::kWarn, Status::kUnknown, Status::kAlarm};
+    const Verdict all[] = {Verdict::kOk, Verdict::kWarn, Verdict::kUnknown, Verdict::kAlarm};
     for (int i = 0; i < 4; ++i) {
         for (int j = 0; j < 4; ++j) {
-            const Status a = all[i];
-            const Status b = all[j];
-            const Status expected = (i >= j) ? a : b;
+            const Verdict a = all[i];
+            const Verdict b = all[j];
+            const Verdict expected = (i >= j) ? a : b;
             CHECK(nexuswave::worst(a, b) == expected);
             CHECK(nexuswave::worst(a, b) == nexuswave::worst(b, a));
         }
         CHECK(nexuswave::worst(all[i], all[i]) == all[i]);
-        CHECK(nexuswave::worst(all[i], Status::kOk) == all[i]);
-        CHECK(nexuswave::worst(all[i], Status::kAlarm) == Status::kAlarm);
+        CHECK(nexuswave::worst(all[i], Verdict::kOk) == all[i]);
+        CHECK(nexuswave::worst(all[i], Verdict::kAlarm) == Verdict::kAlarm);
     }
-    CHECK(std::string(nexuswave::status_name(Status::kOk)) == "ok");
-    CHECK(std::string(nexuswave::status_name(Status::kWarn)) == "warn");
-    CHECK(std::string(nexuswave::status_name(Status::kUnknown)) == "unknown");
-    CHECK(std::string(nexuswave::status_name(Status::kAlarm)) == "alarm");
+    CHECK(std::string(nexuswave::status_name(Verdict::kOk)) == "ok");
+    CHECK(std::string(nexuswave::status_name(Verdict::kWarn)) == "warn");
+    CHECK(std::string(nexuswave::status_name(Verdict::kUnknown)) == "unknown");
+    CHECK(std::string(nexuswave::status_name(Verdict::kAlarm)) == "alarm");
 }
 
 static void test_chain_failures() {
@@ -130,32 +130,32 @@ static void test_chain_failures() {
 
     // Each missing reading alone makes the whole chain unknown, and only that measurement.
     nexuswave::ChainStatus chain = nexuswave::evaluate_chain(t, std::nullopt, pilot_ok, rds_ok);
-    CHECK(chain.level == Status::kUnknown && chain.pilot == Status::kOk && chain.rds == Status::kOk);
-    CHECK(chain.overall == Status::kUnknown);
+    CHECK(chain.level == Verdict::kUnknown && chain.pilot == Verdict::kOk && chain.rds == Verdict::kOk);
+    CHECK(chain.overall == Verdict::kUnknown);
     chain = nexuswave::evaluate_chain(t, level_ok, std::nullopt, rds_ok);
-    CHECK(chain.level == Status::kOk && chain.pilot == Status::kUnknown && chain.rds == Status::kOk);
-    CHECK(chain.overall == Status::kUnknown);
+    CHECK(chain.level == Verdict::kOk && chain.pilot == Verdict::kUnknown && chain.rds == Verdict::kOk);
+    CHECK(chain.overall == Verdict::kUnknown);
     chain = nexuswave::evaluate_chain(t, level_ok, pilot_ok, std::nullopt);
-    CHECK(chain.rds == Status::kUnknown && chain.overall == Status::kUnknown);
+    CHECK(chain.rds == Verdict::kUnknown && chain.overall == Verdict::kUnknown);
 
     // A present but not-a-number reading is unknown, like a missing one.
     const float nan = std::numeric_limits<float>::quiet_NaN();
     chain = nexuswave::evaluate_chain(t, level_ok, std::optional<Reading>(measured(nan)), rds_ok);
-    CHECK(chain.pilot == Status::kUnknown && chain.overall == Status::kUnknown);
+    CHECK(chain.pilot == Verdict::kUnknown && chain.overall == Verdict::kUnknown);
 
     // An alarm outranks an unknown, and the three measurements are judged with their own bands.
     chain = nexuswave::evaluate_chain(t, std::optional<Reading>(measured(0.0F)), std::nullopt, rds_ok);
-    CHECK(chain.level == Status::kAlarm && chain.overall == Status::kAlarm);
+    CHECK(chain.level == Verdict::kAlarm && chain.overall == Verdict::kAlarm);
     // The same number is ok for the level and an alarm for the pilot: bands are not mixed up.
     chain = nexuswave::evaluate_chain(t, std::optional<Reading>(measured(-9.0F)), std::optional<Reading>(measured(-9.0F)),
                                       std::optional<Reading>(measured(-9.0F)));
-    CHECK(chain.level == Status::kOk && chain.pilot == Status::kAlarm && chain.rds == Status::kAlarm);
+    CHECK(chain.level == Verdict::kOk && chain.pilot == Verdict::kAlarm && chain.rds == Verdict::kAlarm);
 
     // Estimated readings never produce an alarm, even in every position at once.
     chain = nexuswave::evaluate_chain(t, std::optional<Reading>(estimated(0.0F)), std::optional<Reading>(estimated(50.0F)),
                                       std::optional<Reading>(estimated(50.0F)));
-    CHECK(chain.level == Status::kWarn && chain.pilot == Status::kWarn && chain.rds == Status::kWarn);
-    CHECK(chain.overall == Status::kWarn);
+    CHECK(chain.level == Verdict::kWarn && chain.pilot == Verdict::kWarn && chain.rds == Verdict::kWarn);
+    CHECK(chain.overall == Verdict::kWarn);
 
     // The overall status is always the worst of the three, over a fixed grid of values.
     const float grid[] = {-70.0F, -55.0F, -20.0F, -2.0F, 0.0F, 6.0F, 7.5F, 9.0F, 10.5F, 12.0F};

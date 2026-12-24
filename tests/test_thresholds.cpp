@@ -27,7 +27,7 @@ static int failures = 0;
 using nexuswave::Band;
 using nexuswave::Origin;
 using nexuswave::Reading;
-using nexuswave::Status;
+using nexuswave::Verdict;
 using nexuswave::Thresholds;
 
 namespace {
@@ -53,40 +53,40 @@ Thresholds good() {
 
 static void test_level_bands() {
     const Thresholds t = good();
-    CHECK(nexuswave::evaluate(measured(-20.0F), t.level_dbfs) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(-3.0F), t.level_dbfs) == Status::kOk);       // limit is the milder status
-    CHECK(nexuswave::evaluate(measured(-2.0F), t.level_dbfs) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(-0.5F), t.level_dbfs) == Status::kWarn);     // alarm limit itself is a warning
-    CHECK(nexuswave::evaluate(measured(-0.4F), t.level_dbfs) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(-50.0F), t.level_dbfs) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(-55.0F), t.level_dbfs) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(-60.0F), t.level_dbfs) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(-61.0F), t.level_dbfs) == Status::kAlarm);   // silence
+    CHECK(nexuswave::evaluate(measured(-20.0F), t.level_dbfs) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(-3.0F), t.level_dbfs) == Verdict::kOk);       // limit is the milder status
+    CHECK(nexuswave::evaluate(measured(-2.0F), t.level_dbfs) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(-0.5F), t.level_dbfs) == Verdict::kWarn);     // alarm limit itself is a warning
+    CHECK(nexuswave::evaluate(measured(-0.4F), t.level_dbfs) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(-50.0F), t.level_dbfs) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(-55.0F), t.level_dbfs) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(-60.0F), t.level_dbfs) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(-61.0F), t.level_dbfs) == Verdict::kAlarm);   // silence
 }
 
 static void test_pilot_and_rds_bands() {
     const Thresholds t = good();
-    CHECK(nexuswave::evaluate(measured(9.0F), t.pilot_percent) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(10.0F), t.pilot_percent) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(10.5F), t.pilot_percent) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(11.5F), t.pilot_percent) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(7.5F), t.pilot_percent) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(6.9F), t.pilot_percent) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(2.0F), t.rds_percent) == Status::kOk);
-    CHECK(nexuswave::evaluate(measured(4.5F), t.rds_percent) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(5.5F), t.rds_percent) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(measured(0.75F), t.rds_percent) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(0.25F), t.rds_percent) == Status::kAlarm);   // RDS lost
+    CHECK(nexuswave::evaluate(measured(9.0F), t.pilot_percent) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(10.0F), t.pilot_percent) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(10.5F), t.pilot_percent) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(11.5F), t.pilot_percent) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(7.5F), t.pilot_percent) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(6.9F), t.pilot_percent) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(2.0F), t.rds_percent) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(measured(4.5F), t.rds_percent) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(5.5F), t.rds_percent) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(measured(0.75F), t.rds_percent) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(0.25F), t.rds_percent) == Verdict::kAlarm);   // RDS lost
 }
 
 static void test_origin_and_nan() {
     const Thresholds t = good();
     // A calculated value alarms like a measured one; an estimated one is capped at a warning.
-    CHECK(nexuswave::evaluate(Reading{"p", 12.0F, Origin::kCalculated}, t.pilot_percent) == Status::kAlarm);
-    CHECK(nexuswave::evaluate(Reading{"p", 12.0F, Origin::kEstimated}, t.pilot_percent) == Status::kWarn);
-    CHECK(nexuswave::evaluate(Reading{"p", 9.0F, Origin::kEstimated}, t.pilot_percent) == Status::kOk);
-    CHECK(nexuswave::evaluate(Reading{"p", 10.5F, Origin::kEstimated}, t.pilot_percent) == Status::kWarn);
-    CHECK(nexuswave::evaluate(measured(std::numeric_limits<float>::quiet_NaN()), t.pilot_percent) == Status::kUnknown);
+    CHECK(nexuswave::evaluate(Reading{"p", 12.0F, Origin::kCalculated}, t.pilot_percent) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate(Reading{"p", 12.0F, Origin::kEstimated}, t.pilot_percent) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(Reading{"p", 9.0F, Origin::kEstimated}, t.pilot_percent) == Verdict::kOk);
+    CHECK(nexuswave::evaluate(Reading{"p", 10.5F, Origin::kEstimated}, t.pilot_percent) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate(measured(std::numeric_limits<float>::quiet_NaN()), t.pilot_percent) == Verdict::kUnknown);
 }
 
 static void test_chain_status() {
@@ -96,32 +96,32 @@ static void test_chain_status() {
     const auto rds_ok = std::optional<Reading>(measured(2.0F));
 
     nexuswave::ChainStatus chain = nexuswave::evaluate_chain(t, level_ok, pilot_ok, rds_ok);
-    CHECK(chain.level == Status::kOk && chain.pilot == Status::kOk && chain.rds == Status::kOk);
-    CHECK(chain.overall == Status::kOk);
+    CHECK(chain.level == Verdict::kOk && chain.pilot == Verdict::kOk && chain.rds == Verdict::kOk);
+    CHECK(chain.overall == Verdict::kOk);
 
     chain = nexuswave::evaluate_chain(t, level_ok, std::optional<Reading>(measured(10.5F)), rds_ok);
-    CHECK(chain.pilot == Status::kWarn);
-    CHECK(chain.overall == Status::kWarn);
+    CHECK(chain.pilot == Verdict::kWarn);
+    CHECK(chain.overall == Verdict::kWarn);
 
     // A missing reading is unknown, not ok.
     chain = nexuswave::evaluate_chain(t, level_ok, pilot_ok, std::nullopt);
-    CHECK(chain.rds == Status::kUnknown);
-    CHECK(chain.overall == Status::kUnknown);
+    CHECK(chain.rds == Verdict::kUnknown);
+    CHECK(chain.overall == Verdict::kUnknown);
 
     // Unknown ranks above a warning ...
     chain = nexuswave::evaluate_chain(t, std::optional<Reading>(measured(-2.0F)), pilot_ok, std::nullopt);
-    CHECK(chain.level == Status::kWarn);
-    CHECK(chain.overall == Status::kUnknown);
+    CHECK(chain.level == Verdict::kWarn);
+    CHECK(chain.overall == Verdict::kUnknown);
 
     // ... and below an alarm.
     chain = nexuswave::evaluate_chain(t, level_ok, std::optional<Reading>(measured(12.0F)), std::nullopt);
-    CHECK(chain.pilot == Status::kAlarm);
-    CHECK(chain.overall == Status::kAlarm);
+    CHECK(chain.pilot == Verdict::kAlarm);
+    CHECK(chain.overall == Verdict::kAlarm);
 
     chain = nexuswave::evaluate_chain(t, std::nullopt, std::nullopt, std::nullopt);
-    CHECK(chain.overall == Status::kUnknown);
+    CHECK(chain.overall == Verdict::kUnknown);
     CHECK(std::string(nexuswave::status_name(chain.overall)) == "unknown");
-    CHECK(std::string(nexuswave::status_name(Status::kAlarm)) == "alarm");
+    CHECK(std::string(nexuswave::status_name(Verdict::kAlarm)) == "alarm");
 }
 
 static void test_parser() {

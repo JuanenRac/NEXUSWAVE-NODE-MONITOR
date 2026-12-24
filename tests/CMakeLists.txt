@@ -33,6 +33,11 @@ add_executable(test_basics test_basics.cpp)
 target_include_directories(test_basics PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../core/base")
 add_test(NAME basics COMMAND test_basics)
 
+# The simulated readings and alarms the node gives to the server and to its panel.
+add_executable(test_link_app test_link_app.cpp)
+target_compile_definitions(test_link_app PRIVATE NEXUSWAVE_CONFIG_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../config")
+add_test(NAME link_app COMMAND test_link_app)
+
 # The MPX analyser and RDS decoder, fed with the composite generator of the DSP library (core/dsp, see audio_dsp.lock).
 add_executable(test_mpx_analyzer test_mpx_analyzer.cpp)
 add_test(NAME mpx_analyzer COMMAND test_mpx_analyzer)

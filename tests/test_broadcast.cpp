@@ -26,7 +26,7 @@ static int failures = 0;
 using nexuswave::BroadcastSettings;
 using nexuswave::Origin;
 using nexuswave::Reading;
-using nexuswave::Status;
+using nexuswave::Verdict;
 
 static Reading value_of(float value) { return Reading{"x", value, Origin::kMeasured}; }
 
@@ -62,23 +62,23 @@ static void test_settings() {
 
 static void test_deviation() {
     const BroadcastSettings s = shipped();
-    CHECK(nexuswave::evaluate_deviation(value_of(60.0F), s) == Status::kOk);
-    CHECK(nexuswave::evaluate_deviation(value_of(73.0F), s) == Status::kWarn);
-    CHECK(nexuswave::evaluate_deviation(value_of(75.0F), s) == Status::kWarn);
-    CHECK(nexuswave::evaluate_deviation(value_of(75.5F), s) == Status::kAlarm);
-    CHECK(nexuswave::evaluate_deviation(value_of(std::numeric_limits<float>::quiet_NaN()), s) == Status::kUnknown);
+    CHECK(nexuswave::evaluate_deviation(value_of(60.0F), s) == Verdict::kOk);
+    CHECK(nexuswave::evaluate_deviation(value_of(73.0F), s) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate_deviation(value_of(75.0F), s) == Verdict::kWarn);
+    CHECK(nexuswave::evaluate_deviation(value_of(75.5F), s) == Verdict::kAlarm);
+    CHECK(nexuswave::evaluate_deviation(value_of(std::numeric_limits<float>::quiet_NaN()), s) == Verdict::kUnknown);
 }
 
 static void test_silence() {
     nexuswave::SilenceDetector detector(shipped());
     const std::optional<Reading> quiet = value_of(-70.0F);
-    CHECK(detector.update(quiet, 0.0) == Status::kOk);
-    CHECK(detector.update(quiet, 9.9) == Status::kOk);
-    CHECK(detector.update(quiet, 10.0) == Status::kAlarm);
-    CHECK(detector.update(value_of(-20.0F), 11.0) == Status::kOk);
-    CHECK(detector.update(quiet, 12.0) == Status::kOk);
-    CHECK(detector.update(std::nullopt, 30.0) == Status::kUnknown);
-    CHECK(detector.update(quiet, 31.0) == Status::kOk);
+    CHECK(detector.update(quiet, 0.0) == Verdict::kOk);
+    CHECK(detector.update(quiet, 9.9) == Verdict::kOk);
+    CHECK(detector.update(quiet, 10.0) == Verdict::kAlarm);
+    CHECK(detector.update(value_of(-20.0F), 11.0) == Verdict::kOk);
+    CHECK(detector.update(quiet, 12.0) == Verdict::kOk);
+    CHECK(detector.update(std::nullopt, 30.0) == Verdict::kUnknown);
+    CHECK(detector.update(quiet, 31.0) == Verdict::kOk);
 }
 
 static void test_statistics_and_message() {

@@ -15,17 +15,17 @@ namespace nexuswave {
 
 // Order matters: a higher value is a worse status, and "unknown" (no usable reading) counts as worse than a warning
 // because a value nobody can see must not look healthy.
-enum class Status { kOk = 0, kWarn = 1, kUnknown = 2, kAlarm = 3 };
+enum class Verdict { kOk = 0, kWarn = 1, kUnknown = 2, kAlarm = 3 };
 
-inline const char* status_name(Status status) {
+inline const char* status_name(Verdict status) {
     switch (status) {
-        case Status::kOk:
+        case Verdict::kOk:
             return "ok";
-        case Status::kWarn:
+        case Verdict::kWarn:
             return "warn";
-        case Status::kUnknown:
+        case Verdict::kUnknown:
             return "unknown";
-        case Status::kAlarm:
+        case Verdict::kAlarm:
             return "alarm";
     }
     return "unknown";
@@ -51,31 +51,31 @@ struct Thresholds {
 };
 
 // An estimated value is never trusted enough to raise an alarm on its own: it is capped at a warning.
-inline Status evaluate(const Reading& reading, const Band& band) {
+inline Verdict evaluate(const Reading& reading, const Band& band) {
     if (std::isnan(reading.value)) {
-        return Status::kUnknown;
+        return Verdict::kUnknown;
     }
-    Status status = Status::kOk;
+    Verdict status = Verdict::kOk;
     if (reading.value < band.alarm_low || reading.value > band.alarm_high) {
-        status = Status::kAlarm;
+        status = Verdict::kAlarm;
     } else if (reading.value < band.warn_low || reading.value > band.warn_high) {
-        status = Status::kWarn;
+        status = Verdict::kWarn;
     }
-    if (status == Status::kAlarm && reading.origin == Origin::kEstimated) {
-        status = Status::kWarn;
+    if (status == Verdict::kAlarm && reading.origin == Origin::kEstimated) {
+        status = Verdict::kWarn;
     }
     return status;
 }
 
 // What the chain status of the monitor is made of: one status per measurement and the worst of them.
 struct ChainStatus {
-    Status level = Status::kUnknown;
-    Status pilot = Status::kUnknown;
-    Status rds = Status::kUnknown;
-    Status overall = Status::kUnknown;
+    Verdict level = Verdict::kUnknown;
+    Verdict pilot = Verdict::kUnknown;
+    Verdict rds = Verdict::kUnknown;
+    Verdict overall = Verdict::kUnknown;
 };
 
-inline Status worst(Status a, Status b) {
+inline Verdict worst(Verdict a, Verdict b) {
     return static_cast<int>(a) >= static_cast<int>(b) ? a : b;
 }
 
@@ -83,9 +83,9 @@ inline Status worst(Status a, Status b) {
 inline ChainStatus evaluate_chain(const Thresholds& thresholds, const std::optional<Reading>& level,
                                   const std::optional<Reading>& pilot, const std::optional<Reading>& rds) {
     ChainStatus chain;
-    chain.level = level ? evaluate(*level, thresholds.level_dbfs) : Status::kUnknown;
-    chain.pilot = pilot ? evaluate(*pilot, thresholds.pilot_percent) : Status::kUnknown;
-    chain.rds = rds ? evaluate(*rds, thresholds.rds_percent) : Status::kUnknown;
+    chain.level = level ? evaluate(*level, thresholds.level_dbfs) : Verdict::kUnknown;
+    chain.pilot = pilot ? evaluate(*pilot, thresholds.pilot_percent) : Verdict::kUnknown;
+    chain.rds = rds ? evaluate(*rds, thresholds.rds_percent) : Verdict::kUnknown;
     chain.overall = worst(worst(chain.level, chain.pilot), chain.rds);
     return chain;
 }
