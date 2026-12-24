@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- SIMULATED readings on the chip (audio level, peak deviation, pilot and RDS injection, silence), off at every start and switched on from the serial port with `sim normal`, `silence`, `deviation` or `pilot`, judged by the limits of `config/`; a reading out of them raises an alarm over MQTT. Shown in the web panel, marked as simulated, and published as `audio.mpx.status` when a period is set. The analyser still has no input. Host tests; not run on a board.
+- Common base copied from NEXUSWAVE-FIRMWARE: the web panel has a section with the readings and a new look in white, silver and blue.
 - README (eight languages): the number of automated tests is the one the CI of main runs.
 
 ## [0.0.4] - Node monitor routes and tests

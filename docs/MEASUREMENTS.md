@@ -66,3 +66,7 @@ build/tests/monitor_sim silence 90 0 --live | python -m nexuswave_monitoring ser
 ```
 
 The firmware does not send these messages yet and does not run the analyser: there is no converter or demodulator chosen.
+
+## Simulated readings on the chip
+
+The analyser has no input, so the chip measures nothing. To try the web panel, the alarms and the MQTT messages, `sim normal` on the serial port switches on made-up readings; `silence`, `deviation` and `pilot` put one of them out of its limits, `sim off` or a restart ends it. They are judged by `config/thresholds.conf` and `config/broadcast.conf`, built into the image. Everything that leaves the node is marked: the panel shows a warning, the telemetry carries `simulated`, the alarm codes begin with `sim_` and their message with `Simulated:`.

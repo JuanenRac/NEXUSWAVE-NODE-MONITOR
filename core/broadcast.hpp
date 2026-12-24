@@ -71,7 +71,7 @@ inline bool parse_broadcast_settings(const std::string& text, BroadcastSettings&
 }
 
 // Peak deviation of the carrier: only too much of it is a fault here (silence covers too little).
-inline Status evaluate_deviation(const Reading& reading, const BroadcastSettings& settings) {
+inline Verdict evaluate_deviation(const Reading& reading, const BroadcastSettings& settings) {
     return evaluate(reading, Band{0.0F, 0.0F, settings.deviation_warn_khz, settings.deviation_alarm_khz});
 }
 
@@ -82,19 +82,19 @@ public:
     explicit SilenceDetector(const BroadcastSettings& settings)
         : threshold_(settings.silence_threshold_dbfs), after_s_(settings.silence_after_s) {}
 
-    Status update(const std::optional<Reading>& level, double now_s) {
+    Verdict update(const std::optional<Reading>& level, double now_s) {
         if (!level || std::isnan(level->value)) {
             since_.reset();
-            return Status::kUnknown;
+            return Verdict::kUnknown;
         }
         if (level->value >= threshold_) {
             since_.reset();
-            return Status::kOk;
+            return Verdict::kOk;
         }
         if (!since_) {
             since_ = now_s;
         }
-        return now_s - *since_ >= static_cast<double>(after_s_) ? Status::kAlarm : Status::kOk;
+        return now_s - *since_ >= static_cast<double>(after_s_) ? Verdict::kAlarm : Verdict::kOk;
     }
 
 private:

@@ -211,9 +211,9 @@ int main(int argc, char** argv) {
         const nexuswave::Measurements m = nexuswave::measurements_of(report);
         const nexuswave::ChainStatus chain =
             nexuswave::evaluate_chain(thresholds, m.level_dbfs, m.pilot_percent, m.rds_percent);
-        const nexuswave::Status deviation =
-            m.deviation_khz ? nexuswave::evaluate_deviation(*m.deviation_khz, broadcast) : nexuswave::Status::kUnknown;
-        const nexuswave::Status quiet = silence.update(m.level_dbfs, static_cast<double>(second));
+        const nexuswave::Verdict deviation =
+            m.deviation_khz ? nexuswave::evaluate_deviation(*m.deviation_khz, broadcast) : nexuswave::Verdict::kUnknown;
+        const nexuswave::Verdict quiet = silence.update(m.level_dbfs, static_cast<double>(second));
         if (second % every != 0) {
             continue;
         }
