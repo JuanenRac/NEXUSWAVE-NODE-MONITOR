@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Pruebas | 13 (`ctest`, `unittest`) |
+| Pruebas | 14 (`ctest`, `unittest`) |
 
 ## Resumen
 
 NEXUSWAVE es una plataforma modular de nodos, subsistemas y herramientas para generar, procesar, distribuir, supervisar y controlar radiodifusión FM analógica. Trabaja con MPX en banda base; no genera ni amplifica RF.
 
-Una unidad independiente que mide y registra audio, MPX, RDS y FM demodulada, distinguiendo lo medido, lo calculado y lo estimado. El conversor y el receptor no están elegidos. Hoy tiene, probado solo con pruebas en el PC: límites de alarma de nivel, piloto, RDS y desviación de frecuencia y detección de silencio leídos de ficheros de ajustes, estadísticas de un periodo, el mensaje de telemetría audio.mpx.status y un nodo simulado que lo imprime. Un analizador de muestras MPX (desviación, niveles de piloto, RDS y audio), un decodificador RDS y el programa de PC mpx_monitor se han probado solo con señales simuladas. El firmware no ejecuta ni envía nada de ello y no se ha medido ninguna señal recibida. Para la placa Waveshare ESP32-P4-ETH su firmware tiene además la red, los ajustes por el puerto serie y las actualizaciones firmadas (desde un paquete o desde GitHub, las dos apagadas por defecto); no se ha ejecutado en la placa.
+Una unidad independiente que mide y registra audio, MPX, RDS y FM demodulada, distinguiendo lo medido, lo calculado y lo estimado. El conversor y el receptor no están elegidos. Hoy tiene, probado solo con pruebas en el PC: límites de alarma de nivel, piloto, RDS y desviación de frecuencia y detección de silencio leídos de ficheros de ajustes, estadísticas de un periodo, el mensaje de telemetría audio.mpx.status y un nodo simulado que lo imprime. Un analizador de muestras MPX (desviación, niveles de piloto, RDS y audio), un decodificador RDS y el programa de PC mpx_monitor se han probado solo con señales simuladas. El firmware no analiza ninguna entrada y no se ha medido ninguna señal recibida. Para la placa Waveshare ESP32-P4-ETH su firmware tiene además la red, los ajustes por el puerto serie y las actualizaciones firmadas (desde un paquete o desde GitHub, las dos apagadas por defecto); no se ha ejecutado en la placa. En el chip puede dar lecturas SIMULADAS (nivel de audio, desviación de pico, inyección de piloto y de RDS, silencio), apagadas en cada arranque y encendidas desde el puerto serie; se juzgan con los límites, levantan alarmas por MQTT, se ven en el panel web y, si se fija un periodo, se publican, siempre marcadas como simuladas. El administrador con sesión puede además encender y apagar esa simulación en el panel web.
 
 ## Estado del proyecto
 

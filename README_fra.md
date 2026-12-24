@@ -35,13 +35,13 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Tests | 13 (`ctest`, `unittest`) |
+| Tests | 14 (`ctest`, `unittest`) |
 
 ## Vue d'ensemble
 
 NEXUSWAVE est une plateforme modulaire de nœuds, de sous-systèmes et d'outils pour générer, traiter, distribuer, surveiller et contrôler la radiodiffusion FM analogique. Elle travaille en MPX bande de base ; elle ne génère ni n'amplifie de RF.
 
-Une unité indépendante qui mesure et enregistre l'audio, le MPX, le RDS et la FM démodulée, en distinguant le mesuré, le calculé et l'estimé. Le convertisseur et le récepteur ne sont pas choisis. Aujourd'hui il y a, essayé uniquement avec des tests sur PC : des limites d'alarme de niveau, de pilote, de RDS et d'excursion de fréquence et la détection de silence lues dans des fichiers de réglages, des statistiques sur une période, le message de télémétrie audio.mpx.status et un nœud simulé qui l'affiche. Un analyseur d'échantillons MPX (excursion, niveaux du pilote, du RDS et de l'audio), un décodeur RDS et le programme PC mpx_monitor n'ont été essayés qu'avec des signaux simulés. Le micrologiciel n'exécute ni n'envoie rien de cela et aucun signal reçu n'a été mesuré. Pour la carte Waveshare ESP32-P4-ETH, son micrologiciel contient aussi le réseau, les réglages par le port série et les mises à jour signées (depuis un paquet ou depuis GitHub, les deux désactivées par défaut) ; il n'a pas tourné sur la carte.
+Une unité indépendante qui mesure et enregistre l'audio, le MPX, le RDS et la FM démodulée, en distinguant le mesuré, le calculé et l'estimé. Le convertisseur et le récepteur ne sont pas choisis. Aujourd'hui il y a, essayé uniquement avec des tests sur PC : des limites d'alarme de niveau, de pilote, de RDS et d'excursion de fréquence et la détection de silence lues dans des fichiers de réglages, des statistiques sur une période, le message de télémétrie audio.mpx.status et un nœud simulé qui l'affiche. Un analyseur d'échantillons MPX (excursion, niveaux du pilote, du RDS et de l'audio), un décodeur RDS et le programme PC mpx_monitor n'ont été essayés qu'avec des signaux simulés. Le micrologiciel n'analyse aucune entrée et aucun signal reçu n'a été mesuré. Pour la carte Waveshare ESP32-P4-ETH, son micrologiciel contient aussi le réseau, les réglages par le port série et les mises à jour signées (depuis un paquet ou depuis GitHub, les deux désactivées par défaut) ; il n'a pas tourné sur la carte. Sur la puce, il peut donner des mesures SIMULÉES (niveau audio, excursion de crête, injection du pilote et du RDS, silence), désactivées à chaque démarrage et activées depuis le port série ; elles sont comparées aux limites, lèvent des alarmes par MQTT, s'affichent dans le panneau web et, si une période est fixée, sont publiées, toujours marquées comme simulées. L'administrateur connecté peut aussi activer et désactiver cette simulation dans le panneau web.
 
 ## État du projet
 
