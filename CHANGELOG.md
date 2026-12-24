@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- README (eight languages): the number of automated tests is the one the CI of main runs.
+
 ## [0.0.4] - Node monitor routes and tests
 
 - `mpx_monitor` says the RDS decoded from the composite (PI, name, RadioText and clock time) with each printed second, not only at the end of the input, so a monitor that runs as a service shows it.
