@@ -24,6 +24,7 @@
 #include "health.hpp"
 #include "identity.hpp"
 #include "json.hpp"
+#include "node_config.hpp"
 #include "topic.hpp"
 
 namespace nexuswave {
@@ -110,6 +111,13 @@ public:
     // What the web panel shows; false when there is nothing. Called from the thread of the panel, so a node that changes
     // what it gives here from another thread guards it.
     virtual bool panel_view(PanelView&) { return false; }
+    // The settings of this start, given once before the panel and the link start.
+    virtual void use_settings(const Settings&) {}
+    // The simulations the node has, for trying it without hardware; empty: none, else the first is "off". They are never
+    // kept after a restart and switch nothing on: what they give is made up and marked as simulated.
+    virtual std::vector<std::string> sim_modes() { return {}; }
+    virtual std::string sim_mode() { return "off"; }
+    virtual bool set_sim(const std::string& /*mode*/) { return false; }
     // Every alarm the node knows about, active or not. Called from the thread of tick() and of on_connected().
     virtual std::vector<NodeAlarm> alarms() { return {}; }
 };

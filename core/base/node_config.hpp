@@ -77,6 +77,12 @@ struct Settings {
     std::string audio_listen = "0";  // used by a node that receives audio from the network
     std::string ntp_server;  // empty: the node does not know the time of day
     std::string web_panel = "0";  // "1" serves the web panel over HTTPS; it also needs a panel password
+    std::string panel_sim = "1";  // "1" lets the signed-in panel switch the simulation of a node on and off
+    std::string power_control = "0";  // used by a node that controls a transmitter: "1" takes power orders
+    std::string max_power_w = "0";    // and the most it lets them ask for, in watts; "0": none set, no order is taken
+    // Network audio, for a node that receives it. Empty: as the image was built; a switch is "0" off or "1" on.
+    std::string audio_multicast, audio_group, audio_group_b, audio_redundancy, audio_rtcp, audio_ptp, audio_ptp_domain;
+    std::string audio_link_offset_ms, audio_sap, audio_sap_session, audio_jitter_stats;
 
     bool direct_updates() const { return update_direct == "1"; }
     bool github_updates() const { return update_github == "1"; }
@@ -91,10 +97,17 @@ struct Settings {
             const bool scheme = value.rfind("mqtt://", 0) == 0 || value.rfind("mqtts://", 0) == 0;
             if (!value.empty() && (value.size() > 128 || !scheme || !only_of(value, ":/.-_[]"))) return false;
             mqtt_uri = value;
-        } else if (key == "update_direct" || key == "update_github" || key == "audio_listen" || key == "web_panel") {
+        } else if (key == "update_direct" || key == "update_github" || key == "audio_listen" || key == "web_panel" ||
+                   key == "panel_sim" || key == "power_control") {
             if (value != "0" && value != "1") return false;
             (key == "update_direct" ? update_direct : key == "update_github" ? update_github : key == "audio_listen" ? audio_listen
-                                                                                                                  : web_panel) = value;
+             : key == "web_panel" ? web_panel : key == "panel_sim" ? panel_sim : power_control) = value;
+        } else if (key == "max_power_w") {
+            if (value.empty() || value.size() > 6 || value.find_first_not_of("0123456789") != std::string::npos ||
+                std::stoul(value) > 100000) {
+                return false;
+            }
+            max_power_w = value;
         } else if (key == "ntp_server") {
             if (value.size() > 64 || !only_of(value, ".-")) return false;
             ntp_server = value;
@@ -106,6 +119,29 @@ struct Settings {
             if (!value.empty() && !parse_ipv4(value, number)) return false;
             if (key == "ip_netmask" && !value.empty() && !is_netmask(number)) return false;
             (key == "ip_address" ? ip_address : key == "ip_netmask" ? ip_netmask : key == "ip_gateway" ? ip_gateway : ip_dns) = value;
+        } else if (key == "audio_multicast" || key == "audio_redundancy" || key == "audio_rtcp" || key == "audio_ptp" ||
+                   key == "audio_sap" || key == "audio_jitter_stats") {
+            if (!value.empty() && value != "0" && value != "1") return false;
+            (key == "audio_multicast"    ? audio_multicast
+             : key == "audio_redundancy" ? audio_redundancy
+             : key == "audio_rtcp"       ? audio_rtcp
+             : key == "audio_ptp"        ? audio_ptp
+             : key == "audio_sap"        ? audio_sap
+                                         : audio_jitter_stats) = value;
+        } else if (key == "audio_group" || key == "audio_group_b") {
+            std::uint32_t number = 0;
+            if (!value.empty() && (!parse_ipv4(value, number) || (number >> 24) != 239)) return false;
+            (key == "audio_group" ? audio_group : audio_group_b) = value;
+        } else if (key == "audio_ptp_domain" || key == "audio_link_offset_ms") {
+            const std::uint32_t most = key == "audio_ptp_domain" ? 127 : 1000;
+            if (value.size() > 4 || value.find_first_not_of("0123456789") != std::string::npos) return false;
+            std::uint32_t number = 0;
+            for (const char c : value) number = number * 10 + static_cast<std::uint32_t>(c - '0');
+            if (number > most) return false;
+            (key == "audio_ptp_domain" ? audio_ptp_domain : audio_link_offset_ms) = value;
+        } else if (key == "audio_sap_session") {
+            if (value.size() > 80 || !only_of(value, " -_.")) return false;
+            audio_sap_session = value;
         } else {
             return false;
         }
@@ -116,7 +152,13 @@ struct Settings {
         return {{"node_id", node_id}, {"mqtt_uri", mqtt_uri}, {"update_direct", update_direct},
                 {"update_github", update_github}, {"github_owner", github_owner},
                 {"ip_address", ip_address}, {"ip_netmask", ip_netmask}, {"ip_gateway", ip_gateway}, {"ip_dns", ip_dns},
-                {"audio_listen", audio_listen}, {"ntp_server", ntp_server}, {"web_panel", web_panel}};
+                {"audio_listen", audio_listen}, {"ntp_server", ntp_server}, {"web_panel", web_panel},
+                {"panel_sim", panel_sim}, {"power_control", power_control}, {"max_power_w", max_power_w},
+                {"audio_multicast", audio_multicast}, {"audio_group", audio_group}, {"audio_group_b", audio_group_b},
+                {"audio_redundancy", audio_redundancy}, {"audio_rtcp", audio_rtcp}, {"audio_ptp", audio_ptp},
+                {"audio_ptp_domain", audio_ptp_domain}, {"audio_link_offset_ms", audio_link_offset_ms},
+                {"audio_sap", audio_sap}, {"audio_sap_session", audio_sap_session},
+                {"audio_jitter_stats", audio_jitter_stats}};
     }
 };
 

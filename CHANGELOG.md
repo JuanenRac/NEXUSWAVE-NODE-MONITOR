@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The simulation can be switched on and off from the web panel by the signed-in administrator, not only from the serial port; off at every start and marked as simulated. `set panel_sim 0` closes it. Tried on a PC, not on a board.
 - SIMULATED readings on the chip (audio level, peak deviation, pilot and RDS injection, silence), off at every start and switched on from the serial port with `sim normal`, `silence`, `deviation` or `pilot`, judged by the limits of `config/`; a reading out of them raises an alarm over MQTT. Shown in the web panel, marked as simulated, and published as `audio.mpx.status` when a period is set. The analyser still has no input. Host tests; not run on a board.
 - Common base copied from NEXUSWAVE-FIRMWARE: the web panel has a section with the readings and a new look in white, silver and blue.
 - README (eight languages): the number of automated tests is the one the CI of main runs.

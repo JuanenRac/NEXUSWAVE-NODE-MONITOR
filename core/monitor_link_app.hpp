@@ -39,28 +39,38 @@ public:
         return out;
     }
 
+    std::vector<std::string> sim_modes() override { return {"off", "normal", "silence", "deviation", "pilot"}; }
+
+    std::string sim_mode() override {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return sim_modes()[static_cast<std::size_t>(scenario_)];
+    }
+
+    bool set_sim(const std::string& mode) override {
+        const std::vector<std::string> modes = sim_modes();
+        for (std::size_t i = 0; i < modes.size(); ++i) {
+            if (mode != modes[i]) continue;
+            const MonitorScenario wanted = static_cast<MonitorScenario>(i);
+            if (wanted != MonitorScenario::kOff && !configured_) return false;
+            const std::lock_guard<std::mutex> lock(mutex_);
+            scenario_ = wanted;
+            silence_.emplace(broadcast_);
+            return true;
+        }
+        return false;
+    }
+
     // "sim", "sim off|normal|silence|deviation|pilot" on the serial port.
     bool command(const std::string& line, std::string& answer) {
         if (line != "sim" && line.rfind("sim ", 0) != 0) return false;
         const std::string word = line.size() > 4 ? line.substr(4) : std::string();
-        static const std::pair<const char*, MonitorScenario> kWords[] = {{"off", MonitorScenario::kOff},
-                                                                         {"normal", MonitorScenario::kNormal},
-                                                                         {"silence", MonitorScenario::kSilence},
-                                                                         {"deviation", MonitorScenario::kDeviation},
-                                                                         {"pilot", MonitorScenario::kPilot}};
-        for (const auto& item : kWords) {
-            if (word != item.first) continue;
-            if (item.second != MonitorScenario::kOff && !configured_) {
-                answer = "no simulation: " + error_;
-                return true;
-            }
-            const std::lock_guard<std::mutex> lock(mutex_);
-            scenario_ = item.second;
-            silence_.emplace(broadcast_);
-            answer = item.second == MonitorScenario::kOff ? "simulated readings off" : "SIMULATED readings on: nothing is measured";
-            return true;
+        if (set_sim(word)) {
+            answer = word == "off" ? "simulated readings off" : "SIMULATED readings on: nothing is measured";
+        } else if (!configured_ && !word.empty()) {
+            answer = "no simulation: " + error_;
+        } else {
+            answer = "sim off | normal | silence | deviation | pilot (made-up readings, not kept after a restart)";
         }
-        answer = "sim off | normal | silence | deviation | pilot (made-up readings, not kept after a restart)";
         return true;
     }
 
