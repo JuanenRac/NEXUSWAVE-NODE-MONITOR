@@ -31,7 +31,11 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**现状：** 0.0.3 版本。除骨架外，已有首批可运行的部分，仅在 PC 上通过自动化测试验证；下述其余功能均为计划内容。尚未在真实硬件上做任何试验。
+**现状：** 0.0.3 版本。目前已有首批可运行的部分，仅在 PC 上通过自动化测试验证；下述其余功能均为计划内容。尚未在真实硬件上做任何试验。
+
+| | |
+|---|---|
+| 测试 | 12 (`ctest`, `unittest`) |
 
 ## 概述
 
@@ -113,6 +117,7 @@ python tools/nexuswave_project_tool.py build-test .
 * **[NEXUSWAVE-TOOLS](https://github.com/JuanenRac/NEXUSWAVE-TOOLS)** - 测试、诊断与维护工具
 * **[NEXUSWAVE-UPDATER](https://github.com/JuanenRac/NEXUSWAVE-UPDATER)** - 在计算机上安装和更新 NEXUSWAVE
 * **[NEXUSWAVE-ANDROID](https://github.com/JuanenRac/NEXUSWAVE-ANDROID)** - Android 远程操作与监控
+* **[NEXUSWAVE-IOS](https://github.com/JuanenRac/NEXUSWAVE-IOS)** - 在 iPhone 上远程操作和监控
 * **[NEXUSWAVE-WATCH-ANDROID](https://github.com/JuanenRac/NEXUSWAVE-WATCH-ANDROID)** - Wear OS 手表上的状态与告警
 
 ## 👤 作者

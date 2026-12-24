@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
+
 ## [0.0.3] - Node monitor routes and tests
 
 - README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
