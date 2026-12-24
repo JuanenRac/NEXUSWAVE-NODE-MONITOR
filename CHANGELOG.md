@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- CodeQL workflow: newer pinned version of the CodeQL action.
+- README (eight languages) and architecture figure: the MPX analyser, the RDS decoder and the PC program that runs them, tried on simulated signals only.
 - Common base of the nodes, copied from NEXUSWAVE-FIRMWARE: a node can add its own commands to the serial console.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 

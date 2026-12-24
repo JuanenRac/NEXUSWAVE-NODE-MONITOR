@@ -5,10 +5,11 @@
   ],
   "repository": "NEXUSWAVE-NODE-MONITOR",
   "modules": [
-    "Level and pilot measurement",
-    "Capture"
+    "MPX analyser",
+    "RDS decoder",
+    "Alarm limits and silence detection"
   ],
   "outputs": [
-    "Measurements and alarms"
+    "Calculated measurements and statuses"
   ]
 }
