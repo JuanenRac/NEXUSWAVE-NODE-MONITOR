@@ -7,7 +7,8 @@
 //   options: --config DIR (default "config"), --start-ms N, --every N (print one second of every N),
 //            --simulated (the samples are computed by a program, not taken from a transmitter: the readings say so)
 //
-// One telemetry message per second goes to the standard output; the statuses and the RDS go to the standard error.
+// One telemetry message per second goes to the standard output; the statuses and the RDS decoded from the composite go to
+// the standard error, at each printed second and at the end.
 // The simulation only makes numbers in memory: no radio signal is produced.
 
 #include <cmath>
@@ -86,6 +87,22 @@ private:
     nexuswave::dsp::PilotClock clock_{nexuswave::dsp::MpxConfig{}.sample_rate};
     unsigned long long index_ = 0;
 };
+
+// The programme data decoded from the composite so far.
+void say_rds(const nexuswave::RdsStation& station, const char* mark) {
+    if (!station.pi) {
+        std::fprintf(stderr, "%srds none\n", mark);
+        return;
+    }
+    char clock[32] = "none";
+    if (station.clock) {
+        std::snprintf(clock, sizeof clock, "%02u:%02uUTC%+dmin", static_cast<unsigned>(station.clock->hour),
+                      static_cast<unsigned>(station.clock->minute), station.clock->local_offset * 30);
+    }
+    std::fprintf(stderr, "%srds pi=%04X pty=%u tp=%d ta=%d ps=\"%s\" radiotext=\"%s\" clock=%s\n", mark,
+                 static_cast<unsigned>(*station.pi), static_cast<unsigned>(station.pty), station.tp ? 1 : 0,
+                 station.ta ? 1 : 0, station.ps.c_str(), station.radiotext.c_str(), clock);
+}
 
 }  // namespace
 
@@ -206,17 +223,11 @@ int main(int argc, char** argv) {
                      nexuswave::status_name(chain.level), nexuswave::status_name(chain.pilot),
                      nexuswave::status_name(chain.rds), nexuswave::status_name(deviation),
                      nexuswave::status_name(quiet));
+        say_rds(analyzer.rds().station(), simulated || computed ? "SIMULATED " : "");
     }
 
-    const nexuswave::RdsStation& station = analyzer.rds().station();
     const nexuswave::RdsCounters& counters = analyzer.rds().counters();
-    if (station.pi) {
-        std::fprintf(stderr, "rds pi=%04X pty=%u tp=%d ta=%d ps=\"%s\" radiotext=\"%s\"\n",
-                     static_cast<unsigned>(*station.pi), static_cast<unsigned>(station.pty), station.tp ? 1 : 0,
-                     station.ta ? 1 : 0, station.ps.c_str(), station.radiotext.c_str());
-    } else {
-        std::fprintf(stderr, "rds none\n");
-    }
+    say_rds(analyzer.rds().station(), "");
     std::fprintf(stderr, "rds blocks_good=%llu blocks_bad=%llu groups=%llu sync_losses=%llu\n",
                  static_cast<unsigned long long>(counters.blocks_good),
                  static_cast<unsigned long long>(counters.blocks_bad),

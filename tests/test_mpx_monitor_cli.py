@@ -27,6 +27,8 @@ class MonitorInputTest(unittest.TestCase):
         self.assertEqual([message["source"] for message in messages], ["mpx-monitor-sim"] * 2)
         self.assertAlmostEqual(messages[-1]["payload"]["metrics"]["pilot_percent"], 9.0, delta=0.2)
         self.assertIn(b"SIMULATED second=", done.stderr)
+        # The RDS decoded so far goes with each printed second; a bare pilot carries none.
+        self.assertEqual(done.stderr.count(b"SIMULATED rds none"), 2)
 
 
 if __name__ == "__main__":
