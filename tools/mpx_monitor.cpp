@@ -1,9 +1,11 @@
 // NEXUSWAVE-NODE-MONITOR - measures an MPX composite on a PC, from a file or from a simulated signal.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
-//   mpx_monitor --file PATH --rate HZ [options]        raw 32-bit float samples, 1.0 = 75 kHz of deviation
+//   mpx_monitor --file PATH --rate HZ [options]        raw 32-bit float samples, 1.0 = 75 kHz of deviation;
+//                                                      PATH - reads the standard input
 //   mpx_monitor --simulate normal|silence|deviation|pilot [--seconds N] [options]
-//   options: --config DIR (default "config"), --start-ms N
+//   options: --config DIR (default "config"), --start-ms N, --every N (print one second of every N),
+//            --simulated (the samples are computed by a program, not taken from a transmitter: the readings say so)
 //
 // One telemetry message per second goes to the standard output; the statuses and the RDS go to the standard error.
 // The simulation only makes numbers in memory: no radio signal is produced.
@@ -12,9 +14,15 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 #include "../core/dsp/mpx_generator.hpp"
 #include "../core/mpx_analyzer.hpp"
@@ -35,7 +43,7 @@ bool read_text(const std::string& path, std::string& out) {
 int usage() {
     std::fprintf(stderr,
                  "usage: mpx_monitor (--file PATH --rate HZ | --simulate normal|silence|deviation|pilot [--seconds N])"
-                 " [--config DIR] [--start-ms N]\n");
+                 " [--config DIR] [--start-ms N] [--every N] [--simulated]\n");
     return 2;
 }
 
@@ -88,8 +96,15 @@ int main(int argc, char** argv) {
     unsigned long rate = 0;
     long seconds = 30;
     unsigned long long start_ms = 0;
+    unsigned long long every = 1;
+    bool computed = false;
     for (int i = 1; i < argc; i += 2) {
         const std::string name = argv[i];
+        if (name == "--simulated") {
+            computed = true;
+            --i;  // it takes no value
+            continue;
+        }
         if (i + 1 >= argc) {
             return usage();
         }
@@ -104,6 +119,8 @@ int main(int argc, char** argv) {
             rate = std::strtoul(value.c_str(), nullptr, 10);
         } else if (name == "--seconds") {
             seconds = std::strtol(value.c_str(), nullptr, 10);
+        } else if (name == "--every") {
+            every = std::strtoull(value.c_str(), nullptr, 10);
         } else if (name == "--start-ms") {
             start_ms = std::strtoull(value.c_str(), nullptr, 10);
         } else {
@@ -111,7 +128,7 @@ int main(int argc, char** argv) {
         }
     }
     const bool simulated = !scenario.empty();
-    if (simulated == !file_path.empty() ||
+    if (every == 0 || simulated == !file_path.empty() ||
         (simulated && scenario != "normal" && scenario != "silence" && scenario != "deviation" && scenario != "pilot")) {
         return usage();
     }
@@ -135,14 +152,23 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "mpx_monitor: the rate must be 128000 to 768000\n");
         return 2;
     }
-    std::ifstream file;
-    if (!simulated) {
-        file.open(file_path, std::ios::binary);
-        if (!file) {
+    std::ifstream opened;
+    std::istream* samples = &std::cin;
+    if (!simulated && file_path != "-") {
+        opened.open(file_path, std::ios::binary);
+        samples = &opened;
+        if (!opened) {
             std::fprintf(stderr, "mpx_monitor: cannot read %s\n", file_path.c_str());
             return 2;
         }
     }
+
+#ifdef _WIN32
+    if (file_path == "-") {
+        _setmode(_fileno(stdin), _O_BINARY);
+    }
+#endif
+    const std::string node = simulated || computed ? "mpx-monitor-sim" : "mpx-monitor";
 
     Simulation simulation;
     nexuswave::SilenceDetector silence(broadcast);
@@ -156,9 +182,9 @@ int main(int argc, char** argv) {
             simulation.second(scenario, at >= seconds / 3 && at < 2 * seconds / 3, block);
         } else {
             block.resize(rate);
-            file.read(reinterpret_cast<char*>(block.data()),
+            samples->read(reinterpret_cast<char*>(block.data()),
                       static_cast<std::streamsize>(block.size() * sizeof(float)));
-            block.resize(static_cast<std::size_t>(file.gcount()) / sizeof(float));
+            block.resize(static_cast<std::size_t>(samples->gcount()) / sizeof(float));
             if (block.empty()) {
                 break;
             }
@@ -171,9 +197,12 @@ int main(int argc, char** argv) {
         const nexuswave::Status deviation =
             m.deviation_khz ? nexuswave::evaluate_deviation(*m.deviation_khz, broadcast) : nexuswave::Status::kUnknown;
         const nexuswave::Status quiet = silence.update(m.level_dbfs, static_cast<double>(second));
-        std::printf("%s\n",
-                    nexuswave::telemetry_message("mpx-monitor", second, start_ms + second * 1000ULL, m).c_str());
-        std::fprintf(stderr, "second=%llu level=%s pilot=%s rds=%s deviation=%s silence=%s\n", second,
+        if (second % every != 0) {
+            continue;
+        }
+        std::printf("%s\n", nexuswave::telemetry_message(node, second, start_ms + second * 1000ULL, m).c_str());
+        std::fflush(stdout);
+        std::fprintf(stderr, "%ssecond=%llu level=%s pilot=%s rds=%s deviation=%s silence=%s\n", simulated || computed ? "SIMULATED " : "", second,
                      nexuswave::status_name(chain.level), nexuswave::status_name(chain.pilot),
                      nexuswave::status_name(chain.rds), nexuswave::status_name(deviation),
                      nexuswave::status_name(quiet));
