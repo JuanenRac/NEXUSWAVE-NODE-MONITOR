@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.4] - Node monitor routes and tests
+
 - `mpx_monitor` says the RDS decoded from the composite (PI, name, RadioText and clock time) with each printed second, not only at the end of the input, so a monitor that runs as a service shows it.
 - `mpx_monitor` reads the composite from the standard input (`--file -`), can print one second of every N (`--every`) and, with `--simulated`, marks its readings as computed by a program (node `mpx-monitor-sim`, `SIMULATED` on the status lines). Used by the chain of NEXUSWAVE-NODE-IP-MPX.
 - Common base copied from NEXUSWAVE-FIRMWARE: the MQTT link can publish the readings of a node, off by default (`mqtt readings <ms>` on the serial port). This node measures nothing on the chip yet, so it publishes no reading.
