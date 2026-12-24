@@ -77,6 +77,9 @@ struct Settings {
     std::string audio_listen = "0";  // used by a node that receives audio from the network
     std::string ntp_server;  // empty: the node does not know the time of day
     std::string web_panel = "0";  // "1" serves the web panel over HTTPS; it also needs a panel password
+    std::string panel_sim = "1";  // "1" lets the signed-in panel switch the simulation of a node on and off
+    std::string power_control = "0";  // used by a node that controls a transmitter: "1" takes power orders
+    std::string max_power_w = "0";    // and the most it lets them ask for, in watts; "0": none set, no order is taken
 
     bool direct_updates() const { return update_direct == "1"; }
     bool github_updates() const { return update_github == "1"; }
@@ -91,10 +94,17 @@ struct Settings {
             const bool scheme = value.rfind("mqtt://", 0) == 0 || value.rfind("mqtts://", 0) == 0;
             if (!value.empty() && (value.size() > 128 || !scheme || !only_of(value, ":/.-_[]"))) return false;
             mqtt_uri = value;
-        } else if (key == "update_direct" || key == "update_github" || key == "audio_listen" || key == "web_panel") {
+        } else if (key == "update_direct" || key == "update_github" || key == "audio_listen" || key == "web_panel" ||
+                   key == "panel_sim" || key == "power_control") {
             if (value != "0" && value != "1") return false;
             (key == "update_direct" ? update_direct : key == "update_github" ? update_github : key == "audio_listen" ? audio_listen
-                                                                                                                  : web_panel) = value;
+             : key == "web_panel" ? web_panel : key == "panel_sim" ? panel_sim : power_control) = value;
+        } else if (key == "max_power_w") {
+            if (value.empty() || value.size() > 6 || value.find_first_not_of("0123456789") != std::string::npos ||
+                std::stoul(value) > 100000) {
+                return false;
+            }
+            max_power_w = value;
         } else if (key == "ntp_server") {
             if (value.size() > 64 || !only_of(value, ".-")) return false;
             ntp_server = value;
@@ -116,7 +126,8 @@ struct Settings {
         return {{"node_id", node_id}, {"mqtt_uri", mqtt_uri}, {"update_direct", update_direct},
                 {"update_github", update_github}, {"github_owner", github_owner},
                 {"ip_address", ip_address}, {"ip_netmask", ip_netmask}, {"ip_gateway", ip_gateway}, {"ip_dns", ip_dns},
-                {"audio_listen", audio_listen}, {"ntp_server", ntp_server}, {"web_panel", web_panel}};
+                {"audio_listen", audio_listen}, {"ntp_server", ntp_server}, {"web_panel", web_panel},
+                {"panel_sim", panel_sim}, {"power_control", power_control}, {"max_power_w", max_power_w}};
     }
 };
 
