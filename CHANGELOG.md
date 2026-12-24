@@ -11,6 +11,10 @@
 - Common base of the nodes, copied from NEXUSWAVE-FIRMWARE: a node can add its own commands to the serial console.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 
+### Changed
+
+- Project manifest: `evidence` is now `simulator`, from the `monitor_sim` and `mpx_monitor --simulate` tests of `tests/CMakeLists.txt` (`ctest`). The maturity does not change; nothing has run on hardware.
+
 ## [0.0.3] - Node monitor routes and tests
 
 - README in eight languages brought up to date with what is on `main`, generated from NEXUSWAVE-DOCS.
