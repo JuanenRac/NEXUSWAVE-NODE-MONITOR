@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `mpx_monitor` refuses a number argument that is not a whole number; `--seconds 30s` or `x` used to run nothing and report success.
+- More tests: the command line of `mpx_monitor` with unusable arguments, files and cut input, and the RDS decoder with groups of any content.
 - The simulation can be switched on and off from the web panel by the signed-in administrator, not only from the serial port; off at every start and marked as simulated. `set panel_sim 0` closes it. Tried on a PC, not on a board.
 - README (eight languages): the sections on what the repository does today and the number of automated tests are up to date.
 - CI: a push starts the workflows only on `main`, so a pull request is no longer checked twice.

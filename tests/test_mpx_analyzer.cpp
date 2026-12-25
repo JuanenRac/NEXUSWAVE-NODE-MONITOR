@@ -250,6 +250,41 @@ void drops_damaged_blocks() {
     CHECK(noise.station().ps.empty());
 }
 
+// Groups with good check words and any content: whatever a station sends, the texts stay within their lengths.
+void takes_any_content() {
+    nexuswave::RdsDecoder decoder;
+    std::uint32_t state = 7;
+    const auto word = [&state]() {
+        state = state * 1103515245U + 12345U;
+        return static_cast<std::uint16_t>(state >> 12);
+    };
+    for (int i = 0; i < 4000; ++i) {
+        dsp::RdsGroup group;
+        group[0] = i % 97 < 90 ? 0x1234 : word();
+        // Mostly the groups that are read (0A, 0B, 2A, 2B, 4A), with any flags, segment and characters.
+        static const std::uint16_t kTypes[] = {0x0000, 0x0800, 0x2000, 0x2800, 0x4000, 0xF000};
+        group[1] = static_cast<std::uint16_t>(kTypes[word() % 6] | (word() & 0x07FFU));
+        group[2] = word();
+        group[3] = word();
+        dsp::RdsBits bits = dsp::rds_group_bits(group);
+        if ((group[1] & 0x0800U) != 0) {  // version B: block C carries the offset word C'
+            const std::uint32_t c = (static_cast<std::uint32_t>(group[2]) << 10) | dsp::rds_checkword(group[2], 0x350);
+            for (int bit = 0; bit < 26; ++bit) {
+                bits[static_cast<std::size_t>(52 + bit)] = static_cast<std::uint8_t>((c >> (25 - bit)) & 1U);
+            }
+        }
+        for (const std::uint8_t one : bits) {
+            decoder.push_bit(one);
+        }
+        const nexuswave::RdsStation& station = decoder.station();
+        CHECK(station.ps.size() <= 8 * 3);
+        CHECK(station.radiotext.size() <= 64 * 3);
+        CHECK(!station.clock || (station.clock->hour <= 23 && station.clock->minute <= 59));
+    }
+    CHECK(decoder.synced());
+    CHECK(decoder.counters().blocks_bad == 0);
+}
+
 }  // namespace
 
 int main() {
@@ -262,6 +297,7 @@ int main() {
     feeds_the_telemetry_of_the_node();
     decodes_groups();
     drops_damaged_blocks();
+    takes_any_content();
     std::printf("%s\n", failures == 0 ? "OK" : "FAILED");
     return failures == 0 ? 0 : 1;
 }
