@@ -25,23 +25,23 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**A che punto è:** versione 0.0.5. Finora ci sono i primi pezzi funzionanti, provati solo con test automatici su PC; le altre funzioni descritte sotto sono previste. Nulla è stato provato su hardware reale.
+**A che punto è:** versione 0.0.6. Finora ci sono i primi pezzi funzionanti, provati solo con test automatici su PC; le altre funzioni descritte sotto sono previste. Nulla è stato provato su hardware reale.
 
 | | |
 |---|---|
-| Test | 14 (`ctest`, `unittest`) |
+| Test | 17 (`ctest`, `unittest`) |
 
 ## Panoramica
 
 NEXUSWAVE è una piattaforma modulare di nodi, sottosistemi e strumenti per generare, elaborare, distribuire, sorvegliare e controllare la radiodiffusione FM analogica. Lavora con MPX in banda base; non genera né amplifica RF.
 
-Un'unità indipendente che misura e registra audio, MPX, RDS e FM demodulata, distinguendo tra misurato, calcolato e stimato. Convertitore e ricevitore non sono scelti. Oggi ci sono, provati solo con test su PC: limiti di allarme per livello, pilota, RDS e deviazione di frequenza e rilevamento del silenzio letti da file di impostazioni, statistiche di un periodo, il messaggio di telemetria audio.mpx.status e un nodo simulato che lo stampa. Un analizzatore di campioni MPX (deviazione, livelli di pilota, RDS e audio), un decodificatore RDS e il programma per PC mpx_monitor sono stati provati solo con segnali simulati. Il firmware non analizza alcun ingresso e nessun segnale ricevuto è stato misurato. Per la scheda Waveshare ESP32-P4-ETH il firmware ha anche la rete, le impostazioni dalla porta seriale e gli aggiornamenti firmati (da un pacchetto o da GitHub, entrambi disattivati per impostazione predefinita); non è stato eseguito sulla scheda. Sul chip può fornire letture SIMULATE (livello audio, deviazione di picco, iniezione di pilota e RDS, silenzio), spente a ogni avvio e attivate dalla porta seriale; sono valutate con i limiti, generano allarmi via MQTT, compaiono nel pannello web e, se è impostato un periodo, sono pubblicate, sempre contrassegnate come simulate. L'amministratore connesso può anche accendere e spegnere la simulazione nel pannello web.
+Un'unità indipendente che misura e registra audio, MPX, RDS e FM demodulata, distinguendo tra misurato, calcolato e stimato. Convertitore e ricevitore non sono scelti. Oggi ci sono, provati solo con test su PC: limiti di allarme per livello, pilota, RDS e deviazione di frequenza e rilevamento del silenzio letti da file di impostazioni, statistiche di un periodo, il messaggio di telemetria audio.mpx.status e un nodo simulato che lo stampa. Un analizzatore di campioni MPX (deviazione, livelli di pilota, RDS e audio), un decodificatore RDS e il programma per PC mpx_monitor sono stati provati solo con segnali simulati. Il firmware non analizza alcun ingresso e nessun segnale ricevuto è stato misurato. Per la scheda Waveshare ESP32-P4-ETH il firmware ha anche la rete, le impostazioni dalla porta seriale e gli aggiornamenti firmati (da un pacchetto o da GitHub, entrambi disattivati per impostazione predefinita); non è stato eseguito sulla scheda. Sul chip può fornire letture SIMULATE (livello audio, deviazione di picco, iniezione di pilota e RDS, silenzio), spente a ogni avvio e attivate dalla porta seriale; sono valutate con i limiti, generano allarmi via MQTT, compaiono nel pannello web e, se è impostato un periodo, sono pubblicate, sempre contrassegnate come simulate. L'amministratore connesso può anche accendere e spegnere la simulazione nel pannello web. Il pannello web del nodo raggruppa le impostazioni per aree (nodo e rete, pannello e aggiornamenti e, dove il nodo le ha, audio in rete e potenza del trasmettitore), con nomi in otto lingue e un elenco per tutto ciò che si attiva o disattiva; provato su un PC, non su una scheda.
 
 ## Stato del progetto
 

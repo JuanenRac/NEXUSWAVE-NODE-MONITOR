@@ -25,23 +25,23 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Ponto da situação:** versão 0.0.5. Por agora, há umas primeiras peças que funcionam, experimentadas apenas com testes automáticos num PC; as restantes funções descritas abaixo estão previstas. Nada foi experimentado em hardware real.
+**Ponto da situação:** versão 0.0.6. Por agora, há umas primeiras peças que funcionam, experimentadas apenas com testes automáticos num PC; as restantes funções descritas abaixo estão previstas. Nada foi experimentado em hardware real.
 
 | | |
 |---|---|
-| Testes | 14 (`ctest`, `unittest`) |
+| Testes | 17 (`ctest`, `unittest`) |
 
 ## Resumo
 
 O NEXUSWAVE é uma plataforma modular de nós, subsistemas e ferramentas para gerar, processar, distribuir, supervisionar e controlar a radiodifusão FM analógica. Trabalha com MPX em banda base; não gera nem amplifica RF.
 
-Uma unidade independente que mede e regista áudio, MPX, RDS e FM desmodulada, distinguindo o medido, o calculado e o estimado. O conversor e o recetor não estão escolhidos. Hoje tem, experimentado apenas com testes no PC: limites de alarme de nível, piloto, RDS e desvio de frequência e deteção de silêncio lidos de ficheiros de definições, estatísticas de um período, a mensagem de telemetria audio.mpx.status e um nó simulado que a mostra. Um analisador de amostras MPX (desvio, níveis de piloto, RDS e áudio), um descodificador RDS e o programa de PC mpx_monitor foram experimentados apenas com sinais simulados. O firmware não analisa nenhuma entrada e nunca se mediu um sinal recebido. Para a placa Waveshare ESP32-P4-ETH o seu firmware tem ainda a rede, as definições pela porta série e as atualizações assinadas (de um pacote ou do GitHub, ambas desligadas por predefinição); não foi executado na placa. No chip pode dar leituras SIMULADAS (nível de áudio, desvio de pico, injeção de piloto e de RDS, silêncio), desligadas em cada arranque e ligadas pela porta série; são avaliadas com os limites, levantam alarmes por MQTT, aparecem no painel web e, se houver um período definido, são publicadas, sempre marcadas como simuladas. O administrador com sessão pode também ligar e desligar essa simulação no painel web.
+Uma unidade independente que mede e regista áudio, MPX, RDS e FM desmodulada, distinguindo o medido, o calculado e o estimado. O conversor e o recetor não estão escolhidos. Hoje tem, experimentado apenas com testes no PC: limites de alarme de nível, piloto, RDS e desvio de frequência e deteção de silêncio lidos de ficheiros de definições, estatísticas de um período, a mensagem de telemetria audio.mpx.status e um nó simulado que a mostra. Um analisador de amostras MPX (desvio, níveis de piloto, RDS e áudio), um descodificador RDS e o programa de PC mpx_monitor foram experimentados apenas com sinais simulados. O firmware não analisa nenhuma entrada e nunca se mediu um sinal recebido. Para a placa Waveshare ESP32-P4-ETH o seu firmware tem ainda a rede, as definições pela porta série e as atualizações assinadas (de um pacote ou do GitHub, ambas desligadas por predefinição); não foi executado na placa. No chip pode dar leituras SIMULADAS (nível de áudio, desvio de pico, injeção de piloto e de RDS, silêncio), desligadas em cada arranque e ligadas pela porta série; são avaliadas com os limites, levantam alarmes por MQTT, aparecem no painel web e, se houver um período definido, são publicadas, sempre marcadas como simuladas. O administrador com sessão pode também ligar e desligar essa simulação no painel web. O painel web do nó agrupa as definições por áreas (nó e rede, painel e atualizações e, quando o nó as tem, áudio na rede e potência do transmissor), com nomes em oito línguas e uma lista para tudo o que se liga ou desliga; experimentado num PC, não numa placa.
 
 ## Estado do projeto
 

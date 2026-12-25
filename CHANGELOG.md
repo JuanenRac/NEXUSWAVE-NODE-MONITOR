@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.6] - Node settings grouped by area
+
 - Common base copied from NEXUSWAVE-FIRMWARE: the settings of the web panel are grouped by area (the audio on the network among them) with names in eight languages, and everything that is on or off is chosen from a list. Tried on a PC, not on a board.
 
 ## [0.0.5] - Node monitor routes and tests
