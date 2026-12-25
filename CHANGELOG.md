@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Common base copied from NEXUSWAVE-FIRMWARE: the settings of the web panel are grouped by area (the audio on the network among them) with names in eight languages, and everything that is on or off is chosen from a list. Tried on a PC, not on a board.
+
 ## [0.0.5] - Node monitor routes and tests
 
 - `mpx_monitor` refuses a number argument that is not a whole number; `--seconds 30s` or `x` used to run nothing and report success.
