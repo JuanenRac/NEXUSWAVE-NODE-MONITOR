@@ -41,6 +41,15 @@ bool read_text(const std::string& path, std::string& out) {
     return true;
 }
 
+// Digits and nothing else: "30s" or "-1" is a mistake, not zero or a very large number.
+bool read_count(const std::string& text, unsigned long long& out) {
+    if (text.empty() || text.size() > 15 || text.find_first_not_of("0123456789") != std::string::npos) {
+        return false;
+    }
+    out = std::strtoull(text.c_str(), nullptr, 10);
+    return true;
+}
+
 int usage() {
     std::fprintf(stderr,
                  "usage: mpx_monitor (--file PATH --rate HZ | --simulate normal|silence|deviation|pilot [--seconds N])"
@@ -110,8 +119,8 @@ int main(int argc, char** argv) {
     std::string file_path;
     std::string scenario;
     std::string config_dir = "config";
-    unsigned long rate = 0;
-    long seconds = 30;
+    unsigned long long rate = 0;
+    unsigned long long seconds = 30;
     unsigned long long start_ms = 0;
     unsigned long long every = 1;
     bool computed = false;
@@ -132,14 +141,10 @@ int main(int argc, char** argv) {
             scenario = value;
         } else if (name == "--config") {
             config_dir = value;
-        } else if (name == "--rate") {
-            rate = std::strtoul(value.c_str(), nullptr, 10);
-        } else if (name == "--seconds") {
-            seconds = std::strtol(value.c_str(), nullptr, 10);
-        } else if (name == "--every") {
-            every = std::strtoull(value.c_str(), nullptr, 10);
-        } else if (name == "--start-ms") {
-            start_ms = std::strtoull(value.c_str(), nullptr, 10);
+        } else if (name == "--rate" || name == "--seconds" || name == "--every" || name == "--start-ms") {
+            if (!read_count(value, name == "--rate" ? rate : name == "--seconds" ? seconds : name == "--every" ? every : start_ms)) {
+                return usage();
+            }
         } else {
             return usage();
         }
@@ -192,11 +197,10 @@ int main(int argc, char** argv) {
     std::vector<float> block;
     for (unsigned long long second = 0;; ++second) {
         if (simulated) {
-            if (second >= static_cast<unsigned long long>(seconds > 0 ? seconds : 0)) {
+            if (second >= seconds) {
                 break;
             }
-            const long at = static_cast<long>(second);
-            simulation.second(scenario, at >= seconds / 3 && at < 2 * seconds / 3, block);
+            simulation.second(scenario, second >= seconds / 3 && second < 2 * seconds / 3, block);
         } else {
             block.resize(rate);
             samples->read(reinterpret_cast<char*>(block.data()),

@@ -30,6 +30,29 @@ class MonitorInputTest(unittest.TestCase):
         # The RDS decoded so far goes with each printed second; a bare pilot carries none.
         self.assertEqual(done.stderr.count(b"SIMULATED rds none"), 2)
 
+    def run_program(self, *arguments, data=b""):
+        return subprocess.run([str(PROGRAM), *arguments], input=data, capture_output=True, timeout=120, check=False)
+
+    def test_a_number_that_is_not_a_number_is_refused(self):
+        for name in ("--seconds", "--every", "--start-ms", "--rate"):
+            for value in ("", "x", "30s", "-1", "1.5", "9" * 30):
+                done = self.run_program("--simulate", "normal", "--config", str(ROOT / "config"), name, value)
+                self.assertEqual(done.returncode, 2, (name, value))
+                self.assertIn(b"usage:", done.stderr)
+
+    def test_arguments_and_files_that_cannot_be_used(self):
+        config = str(ROOT / "config")
+        for arguments in ([], ["--simulate", "loud"], ["--simulate"], ["--file", "-", "--simulate", "normal"],
+                          ["--file", "-", "--rate", "96000", "--config", config],
+                          ["--file", "no-such-file", "--rate", "192000", "--config", config],
+                          ["--file", "-", "--rate", "192000", "--config", "no-such-folder"]):
+            self.assertEqual(self.run_program(*arguments).returncode, 2, arguments)
+
+    def test_an_input_cut_inside_a_sample_ends_without_a_report(self):
+        for data in (b"", b"\x00\x00\x80"):
+            done = self.run_program("--file", "-", "--rate", "192000", "--config", str(ROOT / "config"), data=data)
+            self.assertEqual((done.returncode, done.stdout), (0, b""), data)
+
 
 if __name__ == "__main__":
     unittest.main()
