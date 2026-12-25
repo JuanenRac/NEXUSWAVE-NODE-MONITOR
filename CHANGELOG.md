@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [Unreleased]
+
+- Web panel of the node: every password field has a button that shows what is typed and hides it again.
 
 - Common base copied from NEXUSWAVE-FIRMWARE: a warning is switched from the web panel only after a confirmation, and the settings for when a transmitter node takes the server as gone.
 - DSP library copied from NEXUSWAVE-AUDIO-DSP 0.0.5: the RDS engine takes the settings keys of traffic messages (`tmc*`) and emergency warnings (`ews*`), off by default, and the rest of its changes. Checked with tests on a PC only; no receiver has been tried.
