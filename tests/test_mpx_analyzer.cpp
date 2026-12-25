@@ -168,6 +168,7 @@ void decodes_groups() {
     dsp::RdsScheduler encoder(dsp::RdsProfile::kFull);
     dsp::RdsConfig station;
     station.pi = 0x1234;
+    station.tp = true;
     station.ta = true;
     station.music = false;
     station.ps = "ABCDEFGH";
