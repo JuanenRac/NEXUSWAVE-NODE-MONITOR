@@ -25,23 +25,23 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Dónde está:** versión 0.0.5. Por ahora hay unas primeras piezas que funcionan, probadas solo con pruebas automáticas en un PC; el resto de las funciones de abajo están previstas. Nada se ha probado en hardware real.
+**Dónde está:** versión 0.0.6. Por ahora hay unas primeras piezas que funcionan, probadas solo con pruebas automáticas en un PC; el resto de las funciones de abajo están previstas. Nada se ha probado en hardware real.
 
 | | |
 |---|---|
-| Pruebas | 14 (`ctest`, `unittest`) |
+| Pruebas | 17 (`ctest`, `unittest`) |
 
 ## Resumen
 
 NEXUSWAVE es una plataforma modular de nodos, subsistemas y herramientas para generar, procesar, distribuir, supervisar y controlar radiodifusión FM analógica. Trabaja con MPX en banda base; no genera ni amplifica RF.
 
-Una unidad independiente que mide y registra audio, MPX, RDS y FM demodulada, distinguiendo lo medido, lo calculado y lo estimado. El conversor y el receptor no están elegidos. Hoy tiene, probado solo con pruebas en el PC: límites de alarma de nivel, piloto, RDS y desviación de frecuencia y detección de silencio leídos de ficheros de ajustes, estadísticas de un periodo, el mensaje de telemetría audio.mpx.status y un nodo simulado que lo imprime. Un analizador de muestras MPX (desviación, niveles de piloto, RDS y audio), un decodificador RDS y el programa de PC mpx_monitor se han probado solo con señales simuladas. El firmware no analiza ninguna entrada y no se ha medido ninguna señal recibida. Para la placa Waveshare ESP32-P4-ETH su firmware tiene además la red, los ajustes por el puerto serie y las actualizaciones firmadas (desde un paquete o desde GitHub, las dos apagadas por defecto); no se ha ejecutado en la placa. En el chip puede dar lecturas SIMULADAS (nivel de audio, desviación de pico, inyección de piloto y de RDS, silencio), apagadas en cada arranque y encendidas desde el puerto serie; se juzgan con los límites, levantan alarmas por MQTT, se ven en el panel web y, si se fija un periodo, se publican, siempre marcadas como simuladas. El administrador con sesión puede además encender y apagar esa simulación en el panel web.
+Una unidad independiente que mide y registra audio, MPX, RDS y FM demodulada, distinguiendo lo medido, lo calculado y lo estimado. El conversor y el receptor no están elegidos. Hoy tiene, probado solo con pruebas en el PC: límites de alarma de nivel, piloto, RDS y desviación de frecuencia y detección de silencio leídos de ficheros de ajustes, estadísticas de un periodo, el mensaje de telemetría audio.mpx.status y un nodo simulado que lo imprime. Un analizador de muestras MPX (desviación, niveles de piloto, RDS y audio), un decodificador RDS y el programa de PC mpx_monitor se han probado solo con señales simuladas. El firmware no analiza ninguna entrada y no se ha medido ninguna señal recibida. Para la placa Waveshare ESP32-P4-ETH su firmware tiene además la red, los ajustes por el puerto serie y las actualizaciones firmadas (desde un paquete o desde GitHub, las dos apagadas por defecto); no se ha ejecutado en la placa. En el chip puede dar lecturas SIMULADAS (nivel de audio, desviación de pico, inyección de piloto y de RDS, silencio), apagadas en cada arranque y encendidas desde el puerto serie; se juzgan con los límites, levantan alarmas por MQTT, se ven en el panel web y, si se fija un periodo, se publican, siempre marcadas como simuladas. El administrador con sesión puede además encender y apagar esa simulación en el panel web. El panel web del nodo agrupa los ajustes por áreas (nodo y red, panel y actualizaciones y, donde el nodo los tiene, audio en la red y potencia del transmisor), con nombres en ocho idiomas y una lista para todo lo que se activa o desactiva; probado en un PC, no en una placa.
 
 ## Estado del proyecto
 

@@ -25,23 +25,23 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Where it stands:** version 0.0.5. So far there are first working pieces, tried only with automated tests on a PC; the rest of the features below are planned. Nothing has been tried on real hardware.
+**Where it stands:** version 0.0.6. So far there are first working pieces, tried only with automated tests on a PC; the rest of the features below are planned. Nothing has been tried on real hardware.
 
 | | |
 |---|---|
-| Tests | 14 (`ctest`, `unittest`) |
+| Tests | 17 (`ctest`, `unittest`) |
 
 ## Overview
 
 NEXUSWAVE is a modular platform of nodes, subsystems and tools to generate, process, distribute, monitor and control analog FM broadcast. It works with MPX baseband; it does not generate or amplify RF.
 
-An independent unit that measures and records audio, MPX, RDS and demodulated FM, telling apart what is measured, calculated and estimated. The converter and the receiver are not chosen. Today it has, tried only with host tests: alarm limits for level, pilot, RDS and frequency deviation and silence detection read from settings files, statistics of a period, the audio.mpx.status telemetry message and a simulated node that prints it. An analyser of MPX samples (deviation, pilot, RDS and audio levels), an RDS decoder and the PC program mpx_monitor have been tried only on simulated signals. The firmware analyses no input, and no received signal has been measured. For the Waveshare ESP32-P4-ETH board its firmware also has the network, the settings on the serial port and signed updates (from a package or from GitHub, both off by default); it has not run on the board. On the chip it can give SIMULATED readings (audio level, peak deviation, pilot and RDS injection, silence), off at every start and switched on from the serial port; they are judged by the limits, raise alarms over MQTT, are shown in the web panel and, when a period is set, published, always marked as simulated. The signed-in administrator can also switch that simulation on and off in the web panel.
+An independent unit that measures and records audio, MPX, RDS and demodulated FM, telling apart what is measured, calculated and estimated. The converter and the receiver are not chosen. Today it has, tried only with host tests: alarm limits for level, pilot, RDS and frequency deviation and silence detection read from settings files, statistics of a period, the audio.mpx.status telemetry message and a simulated node that prints it. An analyser of MPX samples (deviation, pilot, RDS and audio levels), an RDS decoder and the PC program mpx_monitor have been tried only on simulated signals. The firmware analyses no input, and no received signal has been measured. For the Waveshare ESP32-P4-ETH board its firmware also has the network, the settings on the serial port and signed updates (from a package or from GitHub, both off by default); it has not run on the board. On the chip it can give SIMULATED readings (audio level, peak deviation, pilot and RDS injection, silence), off at every start and switched on from the serial port; they are judged by the limits, raise alarms over MQTT, are shown in the web panel and, when a period is set, published, always marked as simulated. The signed-in administrator can also switch that simulation on and off in the web panel. The node's web panel groups the settings by area (node and network, panel and updates and, where the node has them, network audio and transmitter power), with names in eight languages and a list for everything that is on or off; tried on a PC, not on a board.
 
 ## Project status
 

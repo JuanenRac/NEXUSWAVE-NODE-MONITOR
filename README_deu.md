@@ -25,23 +25,23 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0284c7.svg" alt="License">
-  <img src="https://img.shields.io/badge/Version-0.0.5-1d4ed8.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.0.6-1d4ed8.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-94a3b8.svg" alt="Maturity">
 </p>
 
 ---
 
-**Stand:** Version 0.0.5. Bisher gibt es erste funktionierende Teile, nur mit automatischen Tests am PC erprobt; die übrigen unten beschriebenen Funktionen sind geplant. Nichts wurde auf echter Hardware erprobt.
+**Stand:** Version 0.0.6. Bisher gibt es erste funktionierende Teile, nur mit automatischen Tests am PC erprobt; die übrigen unten beschriebenen Funktionen sind geplant. Nichts wurde auf echter Hardware erprobt.
 
 | | |
 |---|---|
-| Tests | 14 (`ctest`, `unittest`) |
+| Tests | 17 (`ctest`, `unittest`) |
 
 ## Überblick
 
 NEXUSWAVE ist eine modulare Plattform aus Knoten, Teilsystemen und Werkzeugen, um analogen UKW-Rundfunk zu erzeugen, zu verarbeiten, zu verteilen, zu überwachen und zu steuern. Sie arbeitet mit MPX im Basisband; sie erzeugt und verstärkt kein HF-Signal.
 
-Ein eigenständiges Gerät, das Audio, MPX, RDS und demoduliertes FM misst und aufzeichnet und Gemessenes, Berechnetes und Geschätztes unterscheidet. Wandler und Empfänger sind nicht gewählt. Heute gibt es, nur mit Tests am PC erprobt: Alarmgrenzen für Pegel, Pilotton, RDS und Frequenzhub sowie Stilleerkennung aus Einstellungsdateien, Statistik über einen Zeitraum, die Telemetrienachricht audio.mpx.status und einen simulierten Knoten, der sie ausgibt. Ein Analysator für MPX-Abtastwerte (Frequenzhub, Pilot-, RDS- und Audiopegel), ein RDS-Decoder und das PC-Programm mpx_monitor wurden nur mit simulierten Signalen erprobt. Die Firmware analysiert keinen Eingang, und es wurde kein empfangenes Signal gemessen. Für die Platine Waveshare ESP32-P4-ETH enthält die Firmware außerdem das Netzwerk, die Einstellungen über den seriellen Anschluss und signierte Aktualisierungen (aus einem Paket oder von GitHub, beide standardmäßig aus); auf der Platine lief sie noch nicht. Auf dem Chip kann er SIMULIERTE Messwerte liefern (Audiopegel, Spitzenhub, Pilot- und RDS-Einspeisung, Stille), bei jedem Start aus und über den seriellen Anschluss eingeschaltet; sie werden mit den Grenzwerten bewertet, lösen Alarme über MQTT aus, erscheinen im Webpanel und werden bei gesetztem Intervall veröffentlicht, immer als simuliert gekennzeichnet. Der angemeldete Administrator kann diese Simulation auch im Webpanel ein- und ausschalten.
+Ein eigenständiges Gerät, das Audio, MPX, RDS und demoduliertes FM misst und aufzeichnet und Gemessenes, Berechnetes und Geschätztes unterscheidet. Wandler und Empfänger sind nicht gewählt. Heute gibt es, nur mit Tests am PC erprobt: Alarmgrenzen für Pegel, Pilotton, RDS und Frequenzhub sowie Stilleerkennung aus Einstellungsdateien, Statistik über einen Zeitraum, die Telemetrienachricht audio.mpx.status und einen simulierten Knoten, der sie ausgibt. Ein Analysator für MPX-Abtastwerte (Frequenzhub, Pilot-, RDS- und Audiopegel), ein RDS-Decoder und das PC-Programm mpx_monitor wurden nur mit simulierten Signalen erprobt. Die Firmware analysiert keinen Eingang, und es wurde kein empfangenes Signal gemessen. Für die Platine Waveshare ESP32-P4-ETH enthält die Firmware außerdem das Netzwerk, die Einstellungen über den seriellen Anschluss und signierte Aktualisierungen (aus einem Paket oder von GitHub, beide standardmäßig aus); auf der Platine lief sie noch nicht. Auf dem Chip kann er SIMULIERTE Messwerte liefern (Audiopegel, Spitzenhub, Pilot- und RDS-Einspeisung, Stille), bei jedem Start aus und über den seriellen Anschluss eingeschaltet; sie werden mit den Grenzwerten bewertet, lösen Alarme über MQTT aus, erscheinen im Webpanel und werden bei gesetztem Intervall veröffentlicht, immer als simuliert gekennzeichnet. Der angemeldete Administrator kann diese Simulation auch im Webpanel ein- und ausschalten. Das Web-Panel des Knotens gruppiert die Einstellungen nach Bereichen (Knoten und Netzwerk, Panel und Updates sowie, wo der Knoten sie hat, Audio im Netzwerk und Senderleistung), mit Namen in acht Sprachen und einer Auswahlliste für alles, was ein- oder ausgeschaltet wird; am PC erprobt, nicht auf einer Platine.
 
 ## Projektstatus
 
