@@ -115,6 +115,9 @@ public:
     std::string set_control(const std::string& name, const std::string& value) override {
         return app_ != nullptr ? app_->set_control(name, value) : "unknown_control";
     }
+    void use_github(PanelGithub github) { github_ = std::move(github); }
+    bool check_github() override { return github_.start && github_.start(); }
+    std::string github_state() override { return github_.state ? github_.state() : "idle"; }
     bool may_restart() override { return app_ == nullptr || app_->may_restart(); }
     void restart() override {
         xTaskCreate(
@@ -129,6 +132,7 @@ private:
     Identity identity_;
     Status status_;
     NodeApp* app_ = nullptr;
+    PanelGithub github_;
 };
 
 NvsPanelStore& panel_store() {
