@@ -1,6 +1,7 @@
 // NEXUSWAVE-NODE-MONITOR - host tests of the MPX analyser, fed with the composite generator of the DSP library.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -39,13 +40,13 @@ struct Station {
 
     explicit Station(const dsp::MpxConfig& config = dsp::MpxConfig{}, std::uint16_t pi = 0xE123) {
         generator.configure(config);
-        dsp::RdsIdentity identity;
-        identity.pi = pi;
-        identity.pty = 10;
-        identity.tp = true;
-        generator.rds().set_identity(identity);
-        generator.rds().set_ps("NEXUS FM");
-        generator.rds().set_radiotext("Canci\xC3\xB3n de prueba");
+        dsp::RdsConfig station;
+        station.pi = pi;
+        station.pty = 10;
+        station.tp = true;
+        station.ps = "NEXUS FM";
+        station.radio_text = "Canci\xC3\xB3n de prueba";
+        CHECK(generator.rds().set_config(station).empty());
     }
 
     // A 1 kHz tone on the left and a 400 Hz tone on the right.
@@ -164,26 +165,26 @@ void send(nexuswave::RdsDecoder& decoder, const dsp::RdsGroup& group) {
 }
 
 void decodes_groups() {
-    dsp::RdsEncoder encoder;
-    dsp::RdsIdentity identity;
-    identity.pi = 0x1234;
-    identity.ta = true;
-    identity.music = false;
-    encoder.set_identity(identity);
-    encoder.set_ps("ABCDEFGH");
-    encoder.set_radiotext("first");
-    dsp::RdsClockTime time;
-    time.modified_julian_day = 61041;
-    time.hour = 21;
-    time.minute = 37;
-    time.local_offset = -3;
-    CHECK(encoder.set_clock_time(time));
+    dsp::RdsScheduler encoder(dsp::RdsProfile::kFull);
+    dsp::RdsConfig station;
+    station.pi = 0x1234;
+    station.tp = true;
+    station.ta = true;
+    station.music = false;
+    station.ps = "ABCDEFGH";
+    station.radio_text = "first";
+    station.clock = true;
+    station.clock_offset = -3;
+    CHECK(encoder.set_config(station).empty());
+    // 21:37 UTC of modified Julian day 61041; a group 4A leaves when the minute is seen to change.
+    const std::uint64_t utc = (61041ULL - 40587ULL) * 86400ULL + 21ULL * 3600ULL + 37ULL * 60ULL;
+    CHECK(encoder.next(utc - 60).has_value());
     nexuswave::RdsDecoder decoder;
     for (int i = 0; i < 3; ++i) {
         decoder.push_bit(1);  // out of step at the start
     }
     for (int i = 0; i < 12; ++i) {
-        send(decoder, encoder.next_group());
+        send(decoder, *encoder.next(utc));
     }
     CHECK(decoder.synced());
     CHECK(decoder.station().ta && !decoder.station().music);
@@ -194,28 +195,29 @@ void decodes_groups() {
           clock->local_offset == -3);
 
     // A new text replaces the old one; nothing is shown while it is incomplete.
-    encoder.set_radiotext("a longer second text");
-    send(decoder, encoder.next_group());
-    send(decoder, encoder.next_group());
+    station.radio_text = "a longer second text";
+    CHECK(encoder.set_config(station).empty());
+    send(decoder, *encoder.next(utc));
+    send(decoder, *encoder.next(utc));
     CHECK(decoder.station().radiotext.empty());
     for (int i = 0; i < 16; ++i) {
-        send(decoder, encoder.next_group());
+        send(decoder, *encoder.next(utc));
     }
     CHECK(decoder.station().radiotext == "a longer second text");
 
     // Another station: one group is not enough to believe it, two are, and the old data goes.
-    identity.pi = 0x5678;
-    encoder.set_identity(identity);
-    send(decoder, encoder.next_group());
+    station.pi = 0x5678;
+    CHECK(encoder.set_config(station).empty());
+    send(decoder, *encoder.next(utc));
     CHECK(*decoder.station().pi == 0x1234);
-    send(decoder, encoder.next_group());
+    send(decoder, *encoder.next(utc));
     CHECK(*decoder.station().pi == 0x5678);
     CHECK(decoder.station().ps.empty());
 
     // A lost bit: the synchronisation is given up and found again.
     decoder.push_bit(0);
     for (int i = 0; i < 12; ++i) {
-        send(decoder, encoder.next_group());
+        send(decoder, *encoder.next(utc));
     }
     CHECK(decoder.synced());
     CHECK(decoder.counters().sync_losses == 1);
@@ -223,16 +225,16 @@ void decodes_groups() {
 }
 
 void drops_damaged_blocks() {
-    dsp::RdsEncoder encoder;
-    dsp::RdsIdentity identity;
-    identity.pi = 0x1234;
-    encoder.set_identity(identity);
-    encoder.set_ps("ABCDEFGH");
+    dsp::RdsScheduler encoder(dsp::RdsProfile::kFull);
+    dsp::RdsConfig station;
+    station.pi = 0x1234;
+    station.ps = "ABCDEFGH";
+    CHECK(encoder.set_config(station).empty());
     nexuswave::RdsDecoder decoder;
-    send(decoder, encoder.next_group());
+    send(decoder, *encoder.next());
     // Every group from now on carries a wrong bit in its name characters.
     for (int i = 0; i < 16; ++i) {
-        dsp::RdsBits bits = dsp::rds_group_bits(encoder.next_group());
+        dsp::RdsBits bits = dsp::rds_group_bits(*encoder.next());
         bits[90] ^= 1U;
         for (const std::uint8_t bit : bits) {
             decoder.push_bit(bit);
@@ -259,20 +261,14 @@ void takes_any_content() {
         return static_cast<std::uint16_t>(state >> 12);
     };
     for (int i = 0; i < 4000; ++i) {
-        dsp::RdsGroup group;
-        group[0] = i % 97 < 90 ? 0x1234 : word();
+        std::array<std::uint16_t, 4> info{};
+        info[0] = i % 97 < 90 ? 0x1234 : word();
         // Mostly the groups that are read (0A, 0B, 2A, 2B, 4A), with any flags, segment and characters.
         static const std::uint16_t kTypes[] = {0x0000, 0x0800, 0x2000, 0x2800, 0x4000, 0xF000};
-        group[1] = static_cast<std::uint16_t>(kTypes[word() % 6] | (word() & 0x07FFU));
-        group[2] = word();
-        group[3] = word();
-        dsp::RdsBits bits = dsp::rds_group_bits(group);
-        if ((group[1] & 0x0800U) != 0) {  // version B: block C carries the offset word C'
-            const std::uint32_t c = (static_cast<std::uint32_t>(group[2]) << 10) | dsp::rds_checkword(group[2], 0x350);
-            for (int bit = 0; bit < 26; ++bit) {
-                bits[static_cast<std::size_t>(52 + bit)] = static_cast<std::uint8_t>((c >> (25 - bit)) & 1U);
-            }
-        }
+        info[1] = static_cast<std::uint16_t>(kTypes[word() % 6] | (word() & 0x07FFU));
+        info[2] = word();
+        info[3] = word();
+        dsp::RdsBits bits = dsp::rds_group_bits(dsp::rds_make_group(info));  // version B takes the offset word C'
         for (const std::uint8_t one : bits) {
             decoder.push_bit(one);
         }
