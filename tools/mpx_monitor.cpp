@@ -61,12 +61,12 @@ int usage() {
 class Simulation {
 public:
     Simulation() {
-        nexuswave::dsp::RdsIdentity identity;
-        identity.pi = 0xE123;
-        identity.pty = 10;
-        generator_.rds().set_identity(identity);
-        generator_.rds().set_ps("NEXUSSIM");
-        generator_.rds().set_radiotext("Simulated station");
+        nexuswave::dsp::RdsConfig station;
+        station.pi = 0xE123;
+        station.pty = 10;
+        station.ps = "NEXUSSIM";
+        station.radio_text = "Simulated station";
+        generator_.rds().set_config(station);
     }
 
     void second(const std::string& scenario, bool fault, std::vector<float>& out) {

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Common base copied from NEXUSWAVE-FIRMWARE: a warning is switched from the web panel only after a confirmation, and the settings for when a transmitter node takes the server as gone.
+- DSP library copied from NEXUSWAVE-AUDIO-DSP 0.0.5: the RDS engine takes the settings keys of traffic messages (`tmc*`) and emergency warnings (`ews*`), off by default, and the rest of its changes. Checked with tests on a PC only; no receiver has been tried.
+
 ## [0.0.6] - Node settings grouped by area
 
 - Common base copied from NEXUSWAVE-FIRMWARE: the settings of the web panel are grouped by area (the audio on the network among them) with names in eight languages, and everything that is on or off is chosen from a list. Tried on a PC, not on a board.
