@@ -389,8 +389,9 @@ void add_panel_commands(ConfigStore& config) {
 }
 
 void start_panel(ConfigStore& config, const Settings& settings, const Identity& identity, const Status& status, NodeApp& app,
-                 std::mutex& config_mutex, PanelUpload upload) {
+                 std::mutex& config_mutex, PanelUpload upload, PanelGithub github) {
     panel_host().set(identity, status, app);
+    panel_host().use_github(std::move(github));
     if (!settings.panel_enabled()) return;
     static Panel panel(config, settings, config_mutex, std::move(upload));
     xTaskCreate(

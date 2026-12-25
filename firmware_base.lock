@@ -29,7 +29,7 @@
     "core/base/json.hpp": "4ca0cc6f57468540988a226a3a781b2503b44190cf44b9434917efa4c9ebdbe3",
     "core/base/topic.hpp": "abdb75a626aef7bdc87ee277b50cb1b03de6fac9040ca95eaa4f9c068b5acfab",
     "core/base/mqtt_link.hpp": "7379dabd675f5ef91771c77f6bc7aee9ee1bdb086a4e07d4b24ed7b10ea031dd",
-    "firmware/components/nexuswave_platform/panel.cpp": "0d397c899d064be01c9690a685edbacd2c231dd4922de70388cb60250837c4b6",
+    "firmware/components/nexuswave_platform/panel.cpp": "c9f9c866853a9758536b89e523af167bcf9aa9253521fc3d6b711ad3fcc13167",
     "firmware/components/nexuswave_platform/panel.css": "a6db2ce6d6abec54b1d8d333fa17076633d9b8728698b401579deb6d49cf0f8c",
     "firmware/components/nexuswave_platform/panel.hpp": "0f0cbd99289492f553fd43b1b93cb2b6f61fb6261bae91bc64e262012d2f6bd9",
     "firmware/components/nexuswave_platform/panel.html": "39fa4453d1ca94acf7d2c24afb8251de224488dab9303ee90955c4fa193abbd4",
