@@ -1,7 +1,9 @@
 # Changelog
 
 ## [Unreleased]
-
+
+- Shared project tool: `ctest` runs with `--no-tests=error`, so a test build that registers no test fails instead of passing.
+- The changelog is no longer merged with `merge=union`, which left entries repeated or in the wrong section.
 - Common base copied from NEXUSWAVE-FIRMWARE: with `update_github` on, a button of the web panel looks for a newer release on GitHub at once and says how it went, in eight languages. Host tests only.
 - No update and no roll back starts while the node says that a restart would cut something.
 - Web panel of the node: every password field has a button that shows what is typed and hides it again.
