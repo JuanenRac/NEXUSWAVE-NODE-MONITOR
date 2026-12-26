@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Project manifest: maturity `functional`, shown by the README files and the banner. Tried with automated tests and simulation, not on real hardware.
 - RDS decoder: the alternative FM frequencies that the station announces are read and printed by `mpx_monitor`.
 - RDS decoder: the programme type name and the extended country and language codes are read too, and forgotten when another station comes on.
 - `mpx_monitor` ends a run with a summary: minimum, mean and maximum of each measurement and the seconds of silence, over every second and not only the printed ones.
