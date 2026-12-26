@@ -252,6 +252,37 @@ void drops_damaged_blocks() {
     CHECK(noise.station().ps.empty());
 }
 
+void decodes_frequencies_names_and_codes() {
+    dsp::RdsScheduler encoder(dsp::RdsProfile::kFull);
+    dsp::RdsConfig station;
+    station.pi = 0x1234;
+    station.ps = "ABCDEFGH";
+    station.ptyn = "Jazz";
+    station.ecc = 0xE2;
+    station.lic = 0x0A;
+    station.af = {1012, 876, 987};
+    CHECK(encoder.set_config(station).empty());
+    nexuswave::RdsDecoder decoder;
+    for (int i = 0; i < 80; ++i) {
+        send(decoder, *encoder.next());
+    }
+    CHECK((decoder.station().af == std::vector<int>{876, 987, 1012}));
+    CHECK(decoder.station().ptyn == "Jazz");
+    CHECK(decoder.station().ecc && *decoder.station().ecc == 0xE2);
+    CHECK(decoder.station().lic && *decoder.station().lic == 0x0A);
+
+    // Another station forgets them all.
+    dsp::RdsConfig other;
+    other.pi = 0x5678;
+    other.ps = "OTHER";
+    CHECK(encoder.set_config(other).empty());
+    for (int i = 0; i < 8; ++i) {
+        send(decoder, *encoder.next());
+    }
+    CHECK(*decoder.station().pi == 0x5678);
+    CHECK(decoder.station().af.empty() && decoder.station().ptyn.empty() && !decoder.station().ecc && !decoder.station().lic);
+}
+
 // Groups with good check words and any content: whatever a station sends, the texts stay within their lengths.
 void takes_any_content() {
     nexuswave::RdsDecoder decoder;
@@ -294,6 +325,7 @@ int main() {
     decodes_groups();
     drops_damaged_blocks();
     takes_any_content();
+    decodes_frequencies_names_and_codes();
     std::printf("%s\n", failures == 0 ? "OK" : "FAILED");
     return failures == 0 ? 0 : 1;
 }

@@ -42,7 +42,7 @@ The shipped values are starting numbers for the simulation. None of them has bee
 
 All of them are `calculated` readings. A value that cannot be obtained is left out: an empty window, more than 1 % of unusable samples, or left, right and pilot frequency without a locked pilot (2 % of the deviation or more).
 
-`core/rds_decoder.hpp` follows the pilot: it demodulates the 57 kHz subcarrier (in phase or in quadrature), finds the bits and the blocks and keeps PI, PTY, TP, TA, music/speech, the programme name, RadioText and clock time of the station on air, with counters of good and bad blocks and of lost synchronisation. A block with a wrong check word is dropped, without error correction. Alternative frequencies and the other group types are not decoded. A station without pilot gives no RDS.
+`core/rds_decoder.hpp` follows the pilot: it demodulates the 57 kHz subcarrier (in phase or in quadrature), finds the bits and the blocks and keeps PI, PTY, TP, TA, music/speech, the programme name, RadioText, clock time, alternative FM frequencies (group 0A), programme type name (10A) and extended country and language codes (1A) of the station on air, with counters of good and bad blocks and of lost synchronisation. A block with a wrong check word is dropped, without error correction. The two methods of the alternative frequencies are not told apart, so a list by method B also holds the tuned frequency. The other group types are not decoded. A station without pilot gives no RDS.
 
 The filters and the check words come from a copy of NEXUSWAVE-AUDIO-DSP in `core/dsp/` (`audio_dsp.lock`, `tools/sync_audio_dsp.py`; edit them there, never here). The host tests feed the analyser with the composite generator of that library, so they show that the two agree, not that either is right on a real signal. No instrument, receiver or broadcast has been compared.
 
@@ -53,7 +53,7 @@ build/tests/mpx_monitor --simulate deviation --seconds 30
 build/tests/mpx_monitor --file composite.f32 --rate 192000
 ```
 
-`--file -` reads the standard input, `--every N` prints one second of every N, and `--simulated` marks the readings as computed by a program and not taken from a transmitter (node `mpx-monitor-sim`, `SIMULATED` on the status lines). The chain of NEXUSWAVE-NODE-IP-MPX (`docs/CHAIN.md` there) pipes its composite in this way.
+When it ends it adds `summary` lines to the standard error: the number of values, minimum, mean and maximum of each measurement, and the seconds of the run and of silence. `--file -` reads the standard input, `--every N` prints one second of every N, and `--simulated` marks the readings as computed by a program and not taken from a transmitter (node `mpx-monitor-sim`, `SIMULATED` on the status lines). The chain of NEXUSWAVE-NODE-IP-MPX (`docs/CHAIN.md` there) pipes its composite in this way.
 
 ## Telemetry and the simulated node
 

@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "thresholds.hpp"
 
@@ -128,6 +129,50 @@ struct Measurements {
     std::optional<Reading> deviation_khz;
     std::optional<Reading> pilot_percent;
     std::optional<Reading> rds_percent;
+};
+
+// What a whole run measured: the range and mean of each measurement and how long there was silence. Every second of the
+// run is counted, also those whose message is not printed.
+struct PeriodSummary {
+    Statistics level_dbfs;
+    Statistics deviation_khz;
+    Statistics pilot_percent;
+    Statistics rds_percent;
+    unsigned long seconds = 0;
+    unsigned long silent_seconds = 0;  // seconds after the wait of silence was over
+
+    void add(const Measurements& measurements, Verdict silence) {
+        const auto take = [](Statistics& into, const std::optional<Reading>& reading) {
+            if (reading) into.add(reading->value);
+        };
+        take(level_dbfs, measurements.level_dbfs);
+        take(deviation_khz, measurements.deviation_khz);
+        take(pilot_percent, measurements.pilot_percent);
+        take(rds_percent, measurements.rds_percent);
+        ++seconds;
+        if (silence == Verdict::kAlarm) ++silent_seconds;
+    }
+
+    // One line per measurement and one for the time. A measurement never obtained says only that.
+    std::vector<std::string> lines() const {
+        std::vector<std::string> out;
+        const auto line = [&out](const char* name, const Statistics& values) {
+            char text[128];
+            if (values.count == 0) {
+                std::snprintf(text, sizeof text, "%s count=0", name);
+            } else {
+                std::snprintf(text, sizeof text, "%s count=%lu min=%.3f mean=%.3f max=%.3f", name, values.count,
+                              static_cast<double>(values.minimum), values.mean(), static_cast<double>(values.maximum));
+            }
+            out.emplace_back(text);
+        };
+        line("level_dbfs", level_dbfs);
+        line("deviation_khz", deviation_khz);
+        line("pilot_percent", pilot_percent);
+        line("rds_percent", rds_percent);
+        out.push_back("seconds=" + std::to_string(seconds) + " silent_seconds=" + std::to_string(silent_seconds));
+        return out;
+    }
 };
 
 namespace detail {

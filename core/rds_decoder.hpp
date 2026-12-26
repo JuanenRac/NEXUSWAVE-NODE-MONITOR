@@ -6,11 +6,13 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "dsp/rds_block.hpp"
 #include "dsp/rds_charset.hpp"
@@ -34,6 +36,12 @@ struct RdsStation {
     std::string ps;          // UTF-8, empty until the four segments have arrived
     std::string radiotext;   // UTF-8, empty until every segment up to the end of the text has arrived
     std::optional<RdsClockReading> clock;
+    // The FM frequencies announced as alternatives (group 0A), in tenths of MHz, in rising order and each once. A list
+    // sent by method B also holds the tuned frequency: the two methods are not told apart.
+    std::vector<int> af;
+    std::string ptyn;  // programme type name (group 10A), UTF-8, empty until both halves have arrived
+    std::optional<std::uint8_t> ecc;  // extended country code (group 1A, variant 0)
+    std::optional<std::uint8_t> lic;  // language identification code (group 1A, variant 3)
 };
 
 struct RdsCounters {
@@ -175,6 +183,13 @@ private:
             if (valid_[3]) {
                 take_name(b & 3U, words_[3]);
             }
+            if (!version_b && valid_[2]) {
+                take_frequencies(words_[2]);
+            }
+        } else if (type == 1 && !version_b && valid_[2]) {
+            take_codes(words_[2]);
+        } else if (type == 10 && !version_b && valid_[2] && valid_[3]) {
+            take_type_name(b, words_[2], words_[3]);
         } else if (type == 2) {
             take_text(b, version_b);
         } else if (type == 4 && !version_b && valid_[2] && valid_[3]) {
@@ -198,6 +213,8 @@ private:
             station_.pi = pi;
             name_seen_ = 0;
             clear_text();
+            type_name_seen_ = 0;
+            type_name_flag_.reset();
             other_pi_.reset();
             return true;
         }
@@ -234,6 +251,57 @@ private:
         name_seen_ |= 1U << segment;
         if (name_seen_ == 0xFU) {
             station_.ps = text_of(name_.data(), name_.size());
+        }
+    }
+
+    // Codes 1 to 204 are 87.6 to 107.9 MHz. 250 says that the other byte is a low or medium frequency; the counts
+    // (224 to 249) and the filler are not frequencies.
+    void take_frequencies(std::uint16_t pair) {
+        const unsigned first = pair >> 8;
+        if (first == 250U) {
+            return;
+        }
+        for (const unsigned code : {first, static_cast<unsigned>(pair & 0xFFU)}) {
+            if (code < 1U || code > 204U) {
+                continue;
+            }
+            const int tenths = 875 + static_cast<int>(code);
+            const auto at = std::lower_bound(station_.af.begin(), station_.af.end(), tenths);
+            if (at == station_.af.end() || *at != tenths) {
+                station_.af.insert(at, tenths);
+            }
+        }
+    }
+
+    void take_codes(std::uint16_t c) {
+        const unsigned variant = (c >> 12) & 7U;
+        if (variant == 0U) {
+            station_.ecc = static_cast<std::uint8_t>(c & 0xFFU);
+        } else if (variant == 3U) {
+            station_.lic = static_cast<std::uint8_t>(c & 0xFFU);
+        }
+    }
+
+    // Two groups of four characters; a change of the A/B flag begins another name.
+    void take_type_name(std::uint16_t b, std::uint16_t c, std::uint16_t d) {
+        const bool flag = (b & (1U << 4)) != 0;
+        if (!type_name_flag_ || *type_name_flag_ != flag) {
+            type_name_flag_ = flag;
+            type_name_seen_ = 0;
+            station_.ptyn.clear();
+        }
+        const std::size_t half = b & 1U;
+        const std::uint16_t pairs[2] = {c, d};
+        for (std::size_t i = 0; i < 2; ++i) {
+            type_name_[half * 4 + i * 2] = static_cast<std::uint8_t>(pairs[i] >> 8);
+            type_name_[half * 4 + i * 2 + 1] = static_cast<std::uint8_t>(pairs[i] & 0xFFU);
+        }
+        type_name_seen_ |= 1U << half;
+        if (type_name_seen_ == 3U) {
+            station_.ptyn = text_of(type_name_.data(), type_name_.size());
+            while (!station_.ptyn.empty() && station_.ptyn.back() == ' ') {
+                station_.ptyn.pop_back();
+            }
         }
     }
 
@@ -307,6 +375,9 @@ private:
     std::array<bool, 64> text_seen_{};
     std::optional<bool> text_flag_;
     bool text_version_b_ = false;
+    std::array<std::uint8_t, 8> type_name_{};
+    unsigned type_name_seen_ = 0;
+    std::optional<bool> type_name_flag_;
 };
 
 }  // namespace nexuswave

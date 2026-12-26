@@ -108,9 +108,21 @@ void say_rds(const nexuswave::RdsStation& station, const char* mark) {
         std::snprintf(clock, sizeof clock, "%02u:%02uUTC%+dmin", static_cast<unsigned>(station.clock->hour),
                       static_cast<unsigned>(station.clock->minute), station.clock->local_offset * 30);
     }
-    std::fprintf(stderr, "%srds pi=%04X pty=%u tp=%d ta=%d ps=\"%s\" radiotext=\"%s\" clock=%s\n", mark,
-                 static_cast<unsigned>(*station.pi), static_cast<unsigned>(station.pty), station.tp ? 1 : 0,
-                 station.ta ? 1 : 0, station.ps.c_str(), station.radiotext.c_str(), clock);
+    std::string frequencies;
+    for (const int tenths : station.af) {
+        frequencies += (frequencies.empty() ? "" : ",") + std::to_string(tenths / 10) + "." + std::to_string(tenths % 10);
+    }
+    const auto code = [](const std::optional<std::uint8_t>& value) {
+        char text[8] = "none";
+        if (value) {
+            std::snprintf(text, sizeof text, "%02X", static_cast<unsigned>(*value));
+        }
+        return std::string(text);
+    };
+    std::fprintf(stderr, "%srds pi=%04X pty=%u tp=%d ta=%d ps=\"%s\" radiotext=\"%s\" clock=%s ptyn=\"%s\" ecc=%s lic=%s af=%s\n",
+                 mark, static_cast<unsigned>(*station.pi), static_cast<unsigned>(station.pty), station.tp ? 1 : 0,
+                 station.ta ? 1 : 0, station.ps.c_str(), station.radiotext.c_str(), clock, station.ptyn.c_str(),
+                 code(station.ecc).c_str(), code(station.lic).c_str(), frequencies.empty() ? "none" : frequencies.c_str());
 }
 
 }  // namespace
@@ -194,6 +206,7 @@ int main(int argc, char** argv) {
 
     Simulation simulation;
     nexuswave::SilenceDetector silence(broadcast);
+    nexuswave::PeriodSummary summary;
     std::vector<float> block;
     for (unsigned long long second = 0;; ++second) {
         if (simulated) {
@@ -218,6 +231,7 @@ int main(int argc, char** argv) {
         const nexuswave::Verdict deviation =
             m.deviation_khz ? nexuswave::evaluate_deviation(*m.deviation_khz, broadcast) : nexuswave::Verdict::kUnknown;
         const nexuswave::Verdict quiet = silence.update(m.level_dbfs, static_cast<double>(second));
+        summary.add(m, quiet);
         if (second % every != 0) {
             continue;
         }
@@ -230,6 +244,9 @@ int main(int argc, char** argv) {
         say_rds(analyzer.rds().station(), simulated || computed ? "SIMULATED " : "");
     }
 
+    for (const std::string& line : summary.lines()) {
+        std::fprintf(stderr, "%ssummary %s\n", simulated || computed ? "SIMULATED " : "", line.c_str());
+    }
     const nexuswave::RdsCounters& counters = analyzer.rds().counters();
     say_rds(analyzer.rds().station(), "");
     std::fprintf(stderr, "rds blocks_good=%llu blocks_bad=%llu groups=%llu sync_losses=%llu\n",
