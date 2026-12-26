@@ -1,7 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [Unreleased]
 
+- RDS decoder: the alternative FM frequencies that the station announces are read and printed by `mpx_monitor`.
+- RDS decoder: the programme type name and the extended country and language codes are read too, and forgotten when another station comes on.
+- `mpx_monitor` ends a run with a summary: minimum, mean and maximum of each measurement and the seconds of silence, over every second and not only the printed ones.
 - Shared project tool: `ctest` runs with `--no-tests=error`, so a test build that registers no test fails instead of passing.
 - The changelog is no longer merged with `merge=union`, which left entries repeated or in the wrong section.
 - Common base copied from NEXUSWAVE-FIRMWARE: with `update_github` on, a button of the web panel looks for a newer release on GitHub at once and says how it went, in eight languages. Host tests only.
