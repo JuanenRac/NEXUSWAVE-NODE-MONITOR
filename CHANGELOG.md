@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.7] - Decoder of more RDS fields and a summary of each pass
+
 - RDS decoder: the alternative FM frequencies that the station announces are read and printed by `mpx_monitor`.
 - RDS decoder: the programme type name and the extended country and language codes are read too, and forgotten when another station comes on.
 - `mpx_monitor` ends a run with a summary: minimum, mean and maximum of each measurement and the seconds of silence, over every second and not only the printed ones.
