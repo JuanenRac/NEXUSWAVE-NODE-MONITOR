@@ -29,6 +29,9 @@ class MonitorInputTest(unittest.TestCase):
         self.assertIn(b"SIMULATED second=", done.stderr)
         # The RDS decoded so far goes with each printed second; a bare pilot carries none.
         self.assertEqual(done.stderr.count(b"SIMULATED rds none"), 2)
+        # The summary counts every second, also the ones that were not printed.
+        self.assertIn(b"SIMULATED summary pilot_percent count=4 min=", done.stderr)
+        self.assertIn(b"SIMULATED summary seconds=4 silent_seconds=0", done.stderr)
 
     def run_program(self, *arguments, data=b""):
         return subprocess.run([str(PROGRAM), *arguments], input=data, capture_output=True, timeout=120, check=False)
